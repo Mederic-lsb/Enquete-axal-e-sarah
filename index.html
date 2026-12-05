@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enquête : Azalée et Sarah</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: un vrai dossier de police pour des élèves — sérieux, mystérieux, jamais effrayant.
+   IDEA: une chemise cartonnée manille avec intercalaires à onglets, polaroids, tampons rouges.
+   PICTURE: la photo de la sortie enneigée du condo dans un cadre polaroid, tampon CONFIDENTIEL par-dessus.
+   COLOUR and TYPE: manille + encre brune + rouge tampon ; Special Elite (machine à écrire) + Atkinson Hyperlegible.
+   LAYOUT: onglets du dossier en haut, une section à la fois, colonnes qui s'empilent sur téléphone. */
+:root{color-scheme:light dark;
+--bg:light-dark(#e9d9ac,#17140e);--folder:light-dark(#f3e6c0,#221e16);--paper:light-dark(#fffaf0,#2c271d);
+--ink:light-dark(#241e15,#f1e8d2);--soft:light-dark(#6b5d45,#b9ab8c);--line:light-dark(#cbb47c,#4a412f);
+--red:light-dark(#b3261e,#ef6a5f);--redbg:light-dark(#f7dcd6,#3d1d19);--ok:light-dark(#2f6b3a,#7fc68b);--okbg:light-dark(#dcefd9,#1d3321);
+--warn:light-dark(#9a5a00,#f0b45a);--warnbg:light-dark(#fbe7c4,#3a2a12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.tw{font-family:"Special Elite","Courier New",monospace;font-weight:400}
+h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0 0 12px;text-wrap:balance}
+h2{font-size:clamp(28px,4vw,38px);line-height:1.1;margin:0 0 6px;text-wrap:balance}
+h3{font-size:22px;margin:0 0 4px;line-height:1.2}
+p{margin:0 0 12px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,14px)}
+header{padding-top:18px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.case{font-family:"Special Elite",monospace;font-size:18px}
+.who{font-size:15px;color:var(--soft)}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin;padding-top:6px}
+nav a{flex:none;text-decoration:none;color:var(--ink);background:var(--line);padding:10px 16px 9px;border-radius:12px 12px 0 0;font-family:"Special Elite",monospace;font-size:16px;min-height:44px;display:flex;align-items:center;gap:8px;opacity:.82}
+nav a[aria-current=page]{background:var(--folder);opacity:1;box-shadow:0 -2px 0 var(--red) inset}
+nav a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,.card:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.badge{background:var(--red);color:#fff;font:700 12px/1 "Atkinson Hyperlegible",sans-serif;border-radius:20px;padding:3px 7px}
+main{background:var(--folder);border-radius:0 0 18px 18px;padding:clamp(20px,3.5vw,44px);min-height:70vh;box-shadow:0 18px 40px -24px #0006;margin-bottom:28px}
+.view{display:none}.view.on{display:block;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+@media(prefers-reduced-motion:reduce){.view.on{animation:none}}
+.lead{font-size:18px;color:var(--soft);max-width:68ch}
+.grid{display:grid;gap:22px;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr))}
+.two{display:grid;gap:28px;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+.paper{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:18px;box-shadow:0 2px 0 var(--line)}
+.polaroid{background:#fbf8f0;padding:10px 10px 34px;box-shadow:0 10px 22px -10px #0007;border-radius:3px;position:relative}
+.polaroid img,.polaroid svg{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:1px;background:#3a352c}
+.polaroid .cap{position:absolute;left:12px;right:12px;bottom:6px;font-family:"Special Elite",monospace;color:#2a241a;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stamp{position:absolute;font-family:"Special Elite",monospace;color:var(--red);border:3px solid var(--red);padding:4px 12px;border-radius:6px;transform:rotate(-9deg);font-size:clamp(20px,3vw,30px);background:color-mix(in srgb,var(--paper) 55%,transparent);letter-spacing:.04em}
+/* Accueil */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero .polaroid{transform:rotate(2deg)}
+.hero .stamp{top:38%;left:12%}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:16px 0 20px;font-size:17px}
+.facts dt{font-family:"Special Elite",monospace;color:var(--soft)}.facts dd{margin:0}
+label{display:block;font-weight:700;margin:12px 0 4px}
+input[type=text],input[type=password],textarea,select{width:100%;font:16px/1.45 "Atkinson Hyperlegible",sans-serif;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:8px;padding:11px 12px;min-height:44px}
+textarea{min-height:110px;resize:vertical;background-image:repeating-linear-gradient(transparent 0 24px,color-mix(in srgb,var(--line) 45%,transparent) 24px 25px);background-attachment:local;line-height:25px}
+button{font:700 16px "Atkinson Hyperlegible",sans-serif;min-height:44px;padding:10px 18px;border-radius:8px;border:2px solid var(--ink);background:var(--ink);color:var(--paper);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}
+button.red{background:var(--red);border-color:var(--red);color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.saved{font-size:14px;color:var(--soft)}
+body.locked nav a:not([href="#accueil"]){opacity:.4}
+.adminBtn{font:700 14px "Atkinson Hyperlegible",sans-serif;text-decoration:none;color:var(--paper);background:var(--ink);border-radius:8px;padding:0 14px;min-height:40px;display:inline-flex;align-items:center}
+.stu{border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:16px;display:flex;flex-direction:column;gap:8px}
+.stu details{border-top:1px dashed var(--line);padding-top:8px}.stu summary{cursor:pointer;font-weight:700;min-height:32px}
+.stu .qa{font-size:15px;margin:6px 0 0 4px}.stu .qa b{font-weight:700}
+.tally{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 22px}.tally span{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:6px 14px;font-size:15px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0 6px}.toolbar input{max-width:300px}
+.progress{display:flex;gap:18px;flex-wrap:wrap;margin-top:18px;font-size:15px;color:var(--soft)}
+.progress b{color:var(--ink);font-size:20px;font-family:"Special Elite",monospace}
+/* Victimes */
+.victims .polaroid:nth-child(1){transform:rotate(-2deg)}.victims .polaroid:nth-child(2){transform:rotate(1.5deg)}.victims .polaroid:nth-child(3){transform:rotate(-1deg)}
+.note{background:#fff3a8;color:#2a241a;padding:12px 14px;font-size:15px;box-shadow:0 6px 12px -8px #0007;border-radius:2px}
+.note.pink{background:#f6c6dc}.note.blue{background:#bfdcf5}.note.green{background:#d4ebb5}
+.crime{display:grid;gap:22px;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:start;margin:22px 0 30px}
+@media(max-width:760px){.crime{grid-template-columns:minmax(0,1fr)}}
+/* Suspects */
+.sus{display:flex;flex-direction:column;gap:12px}
+.sus .polaroid{transform:rotate(var(--r,0deg))}
+.status{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.status button{padding:8px 4px;font-size:14px;border-width:1.5px;background:transparent;color:var(--ink);border-color:var(--line);min-height:44px}
+.status button[aria-pressed=true][data-s=innocent]{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.status button[aria-pressed=true][data-s=suspect]{background:var(--warnbg);border-color:var(--warn);color:var(--warn)}
+.status button[aria-pressed=true][data-s=tres]{background:var(--redbg);border-color:var(--red);color:var(--red)}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 9px;border-radius:20px;border:1.5px solid currentColor}
+.tag.innocent{color:var(--ok)}.tag.suspect{color:var(--warn)}.tag.tres{color:var(--red)}.tag.aucun{color:var(--soft)}
+.sus textarea{min-height:90px}
+/* Preuves */
+.card{all:unset;box-sizing:border-box;cursor:pointer;display:block;position:relative}
+.card .polaroid{transition:transform .2s}
+.card:hover .polaroid{transform:rotate(-1deg) scale(1.02)}
+.card .seen{position:absolute;top:18px;right:18px;background:var(--ok);color:#fff;font:700 13px "Atkinson Hyperlegible",sans-serif;padding:4px 10px;border-radius:20px}
+.card .new{background:var(--red)}
+dialog{border:0;padding:0;border-radius:12px;max-width:min(960px,94vw);width:100%;background:var(--paper);color:var(--ink);box-shadow:0 30px 80px #000a}
+dialog::backdrop{background:#0b0906cc}
+.dlg{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+.dlg img{width:100%;height:100%;max-height:78vh;object-fit:contain;background:#111;display:block}
+.dlg .txt{padding:22px;display:flex;flex-direction:column;gap:10px;max-height:78vh;overflow:auto}
+@media(max-width:700px){.dlg{grid-template-columns:minmax(0,1fr)}.dlg img{max-height:42vh}}
+.close{position:absolute;top:10px;right:10px;background:#000c;color:#fff;border:0;border-radius:50%;width:44px;height:44px;padding:0;font-size:24px;line-height:1}
+.unlock{font-size:14px;color:var(--red);font-weight:700}
+/* Interrogatoires */
+.picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr));gap:10px;margin:16px 0 24px}
+.picker button{background:var(--paper);color:var(--ink);border:2px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px;font-weight:400}
+.picker button svg,.picker .face{width:64px;height:64px;border-radius:50%;object-fit:cover;object-position:top}
+.picker button[aria-pressed=true]{border-color:var(--red);box-shadow:0 0 0 2px var(--red) inset}
+.room{background:#1f1b15;color:#f1e8d2;border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:12px;min-height:420px}
+.room .head{display:flex;align-items:center;gap:12px;border-bottom:1px dashed #5d5340;padding-bottom:10px}
+.room .head svg,.room .face{width:52px;height:52px;border-radius:50%;flex:none;object-fit:cover;object-position:top}
+.log{flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px;max-height:52vh;padding-right:4px}
+.q,.a{max-width:88%;padding:10px 14px;border-radius:12px;font-size:16px}
+.q{align-self:flex-end;background:#e9d9ac;color:#241e15;border-bottom-right-radius:3px}
+.a{align-self:flex-start;background:#3a3327;border-bottom-left-radius:3px;font-family:"Special Elite",monospace;font-size:16px}
+.a.secret{border:1.5px solid #ef6a5f}
+.ask{display:flex;gap:8px}.ask input{background:#fffaf0;color:#241e15;border-color:#5d5340}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{font-size:14px;font-weight:400;padding:8px 12px;background:transparent;color:#f1e8d2;border:1.5px solid #6b604a;text-align:left}
+.chips button.sec{border-color:#ef6a5f;color:#ffb3aa}
+.pistes{border:1.5px dashed #6b604a;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.pistes h4{margin:0;font:700 15px "Atkinson Hyperlegible",sans-serif;color:#f1e8d2}
+.pistes .hint{font-size:13px;color:#b9ab8c;margin:0}
+.piste{display:flex;gap:10px;align-items:flex-start;font-size:15px;text-align:left;width:100%;border-radius:8px;padding:10px 12px;min-height:44px}
+button.piste{background:#5a1f1a;border:1.5px solid #ef6a5f;color:#fff;font-weight:700}
+button.piste:hover{background:#7a2a22}
+div.piste{background:#2c2720;border:1.5px solid #4a4132;color:#b9ab8c}
+div.piste.done{color:#8c8270;text-decoration:line-through}
+.piste .lab{flex:none;font-size:12px;font-weight:700;letter-spacing:.02em;padding:2px 8px;border-radius:20px;background:#ef6a5f;color:#1f1b15}
+div.piste .lab{background:#4a4132;color:#d8ccb1}
+.ideas{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.ideas span{font-size:13px;color:#b9ab8c}
+.ideas button{font-size:13px;font-weight:400;padding:6px 10px;min-height:36px;background:transparent;color:#e9d9ac;border:1px solid #6b604a;border-radius:20px}
+.howto{margin-top:clamp(18px,3vw,28px);display:grid;gap:16px;align-items:start;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+.howto .step{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px}
+.howto .num{display:inline-flex;width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--paper);align-items:center;justify-content:center;font:700 17px "Atkinson Hyperlegible",sans-serif;margin-bottom:6px}
+.howto .step.key{border:2px solid var(--red);background:var(--redbg)}
+.howto .step.key .num{background:var(--red);color:#fff}
+.howto p{font-size:15px;margin:0}
+.mini{margin-top:10px;background:#1f1b15;color:#f1e8d2;border-radius:8px;padding:10px;font-size:13px;line-height:1.4}
+.mini b{color:#ffb3aa}
+.empty{color:#b9ab8c;font-style:italic}
+/* Carnet / accusation */
+.statusList{display:grid;gap:8px}
+.statusList div{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px dashed var(--line);padding-bottom:6px}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:400;margin:8px 0;cursor:pointer}
+.check input{width:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--red)}
+.done{position:relative;text-align:center;padding:40px 18px}
+.done .stamp{position:static;display:inline-block;margin-bottom:18px;font-size:36px}
+.msg{padding:10px 14px;border-radius:8px;background:var(--redbg);color:var(--red);font-weight:700;display:none}
+.msg.on{display:block}
+.secretbox{border:2px dashed var(--red);border-radius:10px;padding:20px}
+.small{font-size:14px;color:var(--soft)}
+footer{text-align:center;font-size:14px;color:var(--soft);padding-bottom:30px}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div class="top">
+    <div class="case">Dossier n° 2026-1223 · <span class="who" id="whoTop">Enquêteur·trice : —</span></div>
+    <div class="row"><span class="saved" id="savedTop">Sauvegardé sur cet ordinateur</span><span class="saved" id="syncTop"></span><a href="#admin" class="adminBtn">Admin</a></div>
+  </div>
+  <nav id="nav" aria-label="Sections du dossier">
+    <a href="#accueil">Accueil</a>
+    <a href="#victimes">Victimes</a>
+    <a href="#suspects">Suspects</a>
+    <a href="#preuves">Preuves <span class="badge" id="bPreuves">0/5</span></a>
+    <a href="#interrogatoires">Interrogatoires</a>
+    <a href="#carnet">Mon carnet</a>
+    <a href="#accusation">Accusation</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <!-- ACCUEIL -->
+  <section class="view" id="v-accueil">
+    <div class="hero">
+      <div>
+        <h1>L'affaire Azalée et Sarah</h1>
+        <p class="lead">Deux sœurs ont disparu le soir de la fête de Noël, chez leurs grands-parents. Cinq membres de la famille sont soupçonnés. À toi de mener ta propre enquête : examine les preuves, interroge les suspects et dépose ton accusation.</p>
+        <dl class="facts">
+          <dt>Crime</dt><dd>Portées disparues</dd>
+          <dt>Date</dt><dd>23 décembre 2026</dd>
+          <dt>Heure</dt><dd>vers 22 h</dd>
+          <dt>Lieu</dt><dd>Derrière le condo de leurs grands-parents</dd>
+          <dt>Dossier</dt><dd>2 victimes · 5 suspects · 5 preuves</dd>
+        </dl>
+        <div class="paper" id="startBox">
+          <label for="nom">Ton nom d'enquêteur·trice</label>
+          <input type="text" id="nom" autocomplete="off" placeholder="Ex. : Agente Mathilde" required aria-describedby="nomMsg">
+          <div class="msg" id="nomMsg" style="margin-top:8px">Écris ton nom d'enquêteur·trice pour ouvrir le dossier.</div>
+          <div class="row" style="margin-top:16px">
+            <button class="red" id="startBtn">Ouvrir le dossier</button>
+            <span class="small">Tout ce que tu écris reste sur cet ordinateur.</span>
+          </div>
+        </div>
+        <div class="progress" id="progress"></div>
+      </div>
+      <div class="polaroid">
+        <img src="img/traces.jpg" alt="La sortie arrière du condo, avec des traces dans la neige">
+        <span class="cap">Sortie arrière du condo des grands-parents</span>
+        <span class="stamp">CONFIDENTIEL</span>
+      </div>
+    </div>
+      <h2 style="margin-top:clamp(28px,4vw,44px)">Comment mener ton enquête</h2>
+    <div class="howto">
+      <div class="step"><span class="num">1</span><h3>Lis le dossier</h3><p>Regarde les <b>victimes</b> et les <b>suspects</b>. Classe chaque suspect : innocent, suspect ou très suspect.</p></div>
+      <div class="step"><span class="num">2</span><h3>Examine les preuves</h3><p>Clique sur chaque <b>preuve</b> pour l'agrandir et note ce que tu remarques.</p></div>
+      <div class="step"><span class="num">3</span><h3>Interroge</h3><p>Choisis un suspect et <b>écris tes propres questions</b>. Exemple : « Où étiez-vous vers 22 h ? »</p></div>
+      <div class="step key"><span class="num">4</span><h3>Débloque des pistes</h3><p>Chaque preuve que tu ouvres <b>débloque des questions spéciales</b> pour certains suspects. Elles apparaissent en rouge dans l'interrogatoire : clique dessus pour les poser. Ce sont souvent elles qui font avouer les suspects !</p>
+        <div class="mini">Tu ouvres la preuve <b>Le vase brisé</b> → dans l'interrogatoire de François, une <b>nouvelle piste</b> apparaît : « On a retrouvé les morceaux du vase… C'est vous ? »</div></div>
+      <div class="step"><span class="num">5</span><h3>Accuse</h3><p>Quand tu es sûr·e, va dans <b>Accusation</b>, choisis le ou la coupable et explique pourquoi avec tes preuves.</p></div>
+    </div>
+  </section>
+
+  <!-- VICTIMES -->
+  <section class="view" id="v-victimes">
+    <h2>Les victimes</h2>
+    <p class="lead">Azalée et Sarah sont sœurs. Elles ont disparu juste à la fin de la fête de famille.</p>
+    <div class="grid victims" id="victimGrid"></div>
+    <div class="crime">
+      <div class="paper">
+        <h3>Circonstances</h3>
+        <dl class="facts">
+          <dt>Crime</dt><dd>Portées disparues</dd>
+          <dt>Date</dt><dd>23/12/2026</dd>
+          <dt>Heure</dt><dd>vers 22 h</dd>
+          <dt>Dernière apparition</dt><dd>Derrière le condo de leurs grands-parents</dd>
+        </dl>
+        <div class="note pink">La fête venait de finir.</div>
+      </div>
+      <div class="polaroid" style="transform:rotate(-1.5deg)">
+        <img src="img/traces.jpg" alt="La sortie du condo avec les traces dans la neige">
+        <span class="cap">La sortie du condo, avec les traces</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SUSPECTS -->
+  <section class="view" id="v-suspects">
+    <h2>Les suspects</h2>
+    <p class="lead">Classe chaque suspect et note ce que tu remarques. Tu peux changer d'avis à tout moment.</p>
+    <div class="grid" id="suspectGrid"></div>
+  </section>
+
+  <!-- PREUVES -->
+  <section class="view" id="v-preuves">
+    <h2>Les preuves</h2>
+    <p class="lead">Clique sur une preuve pour l'agrandir. Certaines preuves débloquent de nouvelles questions dans les interrogatoires.</p>
+    <div class="grid" id="evidenceGrid"></div>
+  </section>
+
+  <!-- INTERROGATOIRES -->
+  <section class="view" id="v-interrogatoires">
+    <h2>Salle d'interrogatoire</h2>
+    <p class="lead">Choisis un suspect et écris tes propres questions. Plus elles sont précises (alibi, la fête, le cadeau, le message, la carte d'accès, les autres suspects…), plus tu obtiendras de réponses. Les <b>nouvelles pistes</b> en rouge apparaissent quand tu ouvres certaines preuves.</p>
+    <div class="picker" id="picker"></div>
+    <div class="two">
+      <div class="room" id="room"><p class="empty">Choisis un suspect pour commencer l'interrogatoire.</p></div>
+      <div class="paper">
+        <h3>Notes d'interrogatoire</h3>
+        <p class="small" id="roomNoteLabel">Ces notes sont rattachées au suspect choisi.</p>
+        <textarea id="roomNote" aria-label="Notes sur l'interrogatoire" disabled></textarea>
+        <h3 style="margin-top:18px">Mes nouvelles pistes</h3>
+        <p class="small">Une piste est une question spéciale qui se débloque quand tu ouvres une preuve. Voici toutes celles que tu as trouvées.</p>
+        <div id="unlockedList" class="small"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CARNET -->
+  <section class="view" id="v-carnet">
+    <h2>Mon carnet d'enquête</h2>
+    <p class="lead">Ton carnet se sauvegarde automatiquement sur cet ordinateur.</p>
+    <div class="two">
+      <div>
+        <label for="cNotes">Mes notes</label>
+        <textarea id="cNotes" style="min-height:180px" placeholder="Ce que je remarque, ce qui ne colle pas…"></textarea>
+        <label for="cChrono">Chronologie du 23 décembre</label>
+        <textarea id="cChrono" placeholder="21 h 30 : …&#10;21 h 47 : …&#10;22 h : …"></textarea>
+        <label for="cTheorie">Ma théorie</label>
+        <textarea id="cTheorie" placeholder="Je pense que… parce que…"></textarea>
+      </div>
+      <div class="paper">
+        <h3>Mon tableau des suspects</h3>
+        <div class="statusList" id="statusList"></div>
+        <h3 style="margin-top:22px">Preuves examinées</h3>
+        <div id="seenList" class="small"></div>
+        <div class="row" style="margin-top:20px">
+          <button class="ghost" id="copyBtn">Copier mon rapport</button>
+          <span class="saved" id="copyMsg"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACCUSATION -->
+  <section class="view" id="v-accusation">
+    <h2>Dépose ton accusation</h2>
+    <div id="accForm">
+      <p class="lead">Quand tu es prêt·e, désigne le ou la coupable et justifie ta réponse avec au moins deux preuves.</p>
+      <div class="two">
+        <div>
+          <label for="aCoupable">Le ou la coupable est…</label>
+          <select id="aCoupable"></select>
+          <label for="aComplice">A-t-il ou elle eu un complice ?</label>
+          <select id="aComplice"></select>
+          <label for="aJustif">Ma justification</label>
+          <textarea id="aJustif" style="min-height:170px" placeholder="Je l'accuse parce que…"></textarea>
+        </div>
+        <div class="paper">
+          <h3>Mes preuves</h3>
+          <p class="small">Coche au moins deux preuves qui appuient ton accusation.</p>
+          <div id="aPreuves"></div>
+          <div class="msg" id="aMsg"></div>
+          <button class="red" id="aSubmit" style="margin-top:14px;width:100%">Remettre mon dossier</button>
+        </div>
+      </div>
+    </div>
+    <div id="accDone" class="done" hidden>
+      <span class="stamp">DOSSIER REMIS</span>
+      <p id="accSummary" class="lead" style="margin:0 auto 18px"></p>
+      <div class="row" style="justify-content:center">
+        <button class="ghost" id="aEdit">Modifier ma réponse</button>
+        <button id="copyBtn2">Copier mon rapport</button>
+      </div>
+      <p class="small" style="margin-top:14px">La solution sera révélée en classe. Tu peux modifier ta réponse d'ici là.</p>
+    </div>
+  </section>
+
+  <!-- ADMIN -->
+  <section class="view" id="v-admin">
+    <h2>Admin</h2>
+    <div id="admLock" class="paper" style="max-width:440px">
+      <label for="admCode">Mot de passe</label>
+      <input type="password" id="admCode" inputmode="numeric" autocomplete="off">
+      <div class="msg" id="admMsg">Mot de passe incorrect.</div>
+      <button style="margin-top:12px" id="admBtn">Entrer</button>
+    </div>
+    <div id="admOpen" hidden>
+      <p class="lead" id="admStatus">Chargement des dossiers…</p>
+      <div class="tally" id="admTally"></div>
+      <div class="toolbar">
+        <input type="text" id="admSearch" placeholder="Chercher un élève…" aria-label="Chercher un élève">
+        <button class="ghost" id="admLogout">Fermer l'admin</button>
+      </div>
+      <div class="grid" id="admList" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr))"></div>
+    </div>
+  </section>
+</main>
+<footer class="wrap">Enquête de décembre · personnages et lieux fictifs · <button class="ghost" id="resetBtn" style="min-height:36px;padding:4px 12px;font-size:14px">Recommencer à zéro</button> <span id="resetMsg"></span></footer>
+
+<dialog id="dlg" aria-label="Preuve">
+  <div style="position:relative">
+    <button class="close" id="dlgClose" aria-label="Fermer">×</button>
+    <div class="dlg">
+      <img id="dlgImg" alt="">
+      <div class="txt">
+        <h3 id="dlgTitle"></h3>
+        <p id="dlgText"></p>
+        <p class="unlock" id="dlgUnlock"></p>
+        <label for="dlgNote" style="margin-top:4px">Ce que j'en pense</label>
+        <textarea id="dlgNote"></textarea>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script>
+{
+/* ====== CONTENU DE L'ENQUÊTE (modifiable) ====== */
+const VICTIMES=[
+ {id:'azalee',nom:'Azalée',age:'12 ans',info:"Sœur cadette de Sarah. Dernière apparition : derrière le condo de ses grands-parents.",note:'green'},
+ {id:'sarah',nom:'Sarah',age:'13 ans',info:"Sœur aînée d'Azalée. C'est sur son cellulaire qu'un message étrange est arrivé.",note:'blue'}
+];
+const PREUVES=[
+ {id:'traces',titre:'Traces dans la neige',img:'traces.jpg',
+  texte:"La sortie arrière du condo des grands-parents, après la fête. Dans la neige, on voit des traces qui s'éloignent du condo. Selon le labo : deux paires de petites bottes (celles des filles) et des bottes de femme, pointure 8."},
+ {id:'cadeau',titre:'Le cadeau de Noël',img:'cadeau.jpg',
+  texte:"Un cadeau de Noël appartenant à Azalée a été retrouvé dans les affaires d'Émile, dans son sac. L'étiquette dit « Pour Azalée ». Il n'a pas été ouvert."},
+ {id:'message',titre:'Le message étrange',img:'message.jpg',
+  texte:"À 21 h 47, Sarah reçoit un message d'un numéro masqué : « Venez derrière le condo toutes les deux, j'ai une surprise pour vous. Ne le dites à personne ! » Sarah répond « C'est qui ? » à 21 h 49. Aucune réponse."},
+ {id:'registre',titre:'Le registre de la porte',img:'registre.jpg',
+  texte:"La porte arrière du condo s'ouvre avec une carte d'accès. Le registre montre que la carte « Visiteur 2 » est sortie à 21 h 52 et rentrée à 22 h 09. Les cartes visiteurs ont été remises aux invités le soir de la fête."},
+ {id:'vase',titre:'Le vase brisé',img:'vase.jpg',
+  texte:"Des morceaux d'un vase en cristal appartenant à Madelaine ont été retrouvés cachés sous l'évier de la cuisine. Quelqu'un a voulu le cacher."}
+];
+const COMMUN=[
+ {k:['bonjour','salut','allo','bonsoir'],a:"Bonjour. Je veux juste qu'on retrouve les filles."},
+ {k:['merci','au revoir','bye'],a:"Je vous en prie. Retrouvez-les vite, s'il vous plaît."},
+ {k:['coupable','kidnap','enleve','avez-vous fait','avouez','avoue','as-tu fait'],a:"Non ! Je n'ai rien fait à Azalée et Sarah."},
+ {k:['ca va','comment allez','comment vas','sentez','inquiet','peur'],a:"Comment voulez-vous que ça aille ? Je n'ai pas dormi de la nuit."},
+ {k:['meteo','temps qu','froid','neigeait','tempete'],a:"Il faisait très froid, moins vingt, et il neigeait un peu depuis 21 h."}
+];
+const SUSPECTS=[
+ {id:'madelaine',nom:'Madelaine Beaulieu',age:74,r:'-2deg',role:"Grand-mère d'Azalée et Sarah",
+  desc:"La fête s'est passée chez elle.",
+  qa:[
+   {k:['qui a envoye','numero masque'],a:"Un numéro masqué ? Je ne sais même pas comment on fait ça."},
+   {k:['ou etiez','faisiez','22h','22 h','heure','alibi','soir','23'],a:"J'étais dans la cuisine avec Richard. On lavait la vaisselle, de 21 h 40 jusqu'à 22 h environ."},
+   {k:['vaisselle','laver'],a:"On lave toujours la vaisselle à la main, Richard et moi. Lui lave, moi j'essuie. La fenêtre de la cuisine donne sur l'avant du condo, pas sur l'arrière."},
+   {k:['fenetre','arriere','couloir'],a:"Le couloir du fond mène à la porte arrière. De la cuisine, on voit le début du couloir si on se penche…"},
+   {k:['fete','soiree','noel','invites','combien'],a:"Une belle soirée… Il y avait toute la famille : Richard et moi, François, Isabelle, Émile, les filles et leurs parents."},
+   {k:['souper','repas','manger','dinde','menu'],a:"On a mangé vers 18 h : dinde, tourtière, pommes de terre pilées et ma bûche de Noël. François m'a beaucoup aidée."},
+   {k:['cadeaux','echange','ouvert'],a:"On a ouvert les cadeaux vers 20 h 30. Les filles étaient tellement contentes."},
+   {k:['cadeau d','boite rouge','bijou'],a:"J'ai offert à Azalée un petit collier dans une boîte rouge avec un ruban doré. Je ne sais pas pourquoi il était chez Émile."},
+   {k:['azalee'],a:"Azalée, c'est ma petite comique. Elle suit sa grande sœur partout."},
+   {k:['sarah'],a:"Sarah est sérieuse et responsable. Elle ne serait jamais partie sans prévenir… sauf si quelqu'un qu'elle connaît le lui avait demandé."},
+   {k:['filles','petites','victime','soeur','petites-filles'],a:"Mes petites-filles… Elles étaient si contentes de leurs cadeaux. Je ne comprends pas ce qui s'est passé."},
+   {k:['derniere fois','vues pour','dernier moment'],a:"Je les ai vues pour la dernière fois vers 21 h 30, au salon, avec Émile. Elles riaient."},
+   {k:['emile','cousin'],a:"Émile a passé toute la soirée avec les filles. Il les adore. C'est un bon garçon, un peu gêné."},
+   {k:['francois','fils'],a:"François m'a beaucoup aidée pour le repas. Mais il était bizarre après 20 h, comme s'il me cachait quelque chose."},
+   {k:['isabelle','fille','tante'],a:"Isabelle ? Elle… elle était dans la cuisine, je crois. Je ne veux pas parler d'elle."},
+   {k:['richard','mari'],a:"Richard est allé sortir les poubelles vers 21 h 30, puis il est venu m'aider avec la vaisselle. On ne s'est plus quittés."},
+   {k:['parents des filles','leurs parents'],a:"Leurs parents étaient au salon avec François. Ce sont eux qui ont donné l'alerte vers 22 h 15."},
+   {k:['alerte','remarque','disparu','quand avez'],a:"Vers 22 h 15, leur mère les a cherchées partout dans le condo. C'est là qu'on a compris qu'elles n'étaient plus là."},
+   {k:['vase','cristal','casse','brise'],a:"Mon vase en cristal ? Il venait de ma mère ! Quelqu'un l'a cassé ? Je n'avais même pas remarqué qu'il manquait…"},
+   {k:['carte','acces','porte','registre','visiteur'],a:"On a donné deux cartes visiteurs à nos invités, pour qu'ils puissent aller à leur auto sans nous déranger."},
+   {k:['chaussure','pointure','botte','trace','neige'],a:"Je chausse du 6. Et je ne suis pas sortie de la soirée, il faisait bien trop froid."},
+   {k:['message','cellulaire','telephone','texto'],a:"Je n'ai pas de cellulaire, moi. Je n'y comprends rien à ces affaires-là."},
+   {k:['manteau'],a:"Les manteaux étaient sur le lit de la chambre d'amis. N'importe qui pouvait prendre le sien sans qu'on le voie."},
+   {k:['surprise'],a:"Une surprise ? Je n'ai rien préparé d'autre que les cadeaux."},
+   {k:['nerveu','stress','bizarre'],a:"Tout le monde était un peu fatigué. Isabelle surtout… mais je ne veux pas l'accuser."},
+   {k:['secret de famille','famille'],a:"Il y a des choses dans une famille dont on ne parle pas devant des étrangers. Demandez à Isabelle."},
+   {k:['secret','cache','vu quelque','remarque quelque','mentez','menteuse'],a:"Je… non. Je n'ai rien remarqué de spécial. Pourquoi vous me regardez comme ça ?"},
+   {k:['soupcon','selon vous','selon toi','qui a fait','qui croy','qui crois'],a:"Je refuse de croire que quelqu'un de ma famille ferait du mal à ces enfants."}
+  ],
+  secrets:[{p:'registre',q:"Quelqu'un est sorti par la porte arrière à 21 h 52. Avez-vous vu qui ?",a:"…Oui. J'ai vu Isabelle dans le couloir du fond vers 21 h 50, avec son manteau sur le dos. Je n'ai rien dit… c'est ma fille. Je ne veux pas croire qu'elle ait fait quelque chose."},
+   {p:'message',q:"Le message dit « j'ai une surprise pour vous ». Quelqu'un a-t-il parlé d'une surprise ce soir-là ?",a:"Isabelle… Avant le souper, je l'ai entendue dire aux filles : « Tantôt, j'aurai une surprise juste pour vous deux. » Sur le coup, j'ai trouvé ça gentil."},
+   {p:'vase',q:"Les morceaux de votre vase en cristal étaient cachés sous l'évier. Le saviez-vous ?",a:"Non… Mon pauvre vase. François a passé beaucoup de temps près de l'évier après le souper. Ce serait lui ? Il ne m'a rien dit."}]},
+ {id:'richard',nom:'Richard Beaulieu',age:76,r:'1.5deg',role:"Grand-père des filles",
+  desc:"La fête s'est passée chez lui.",
+  qa:[
+   {k:['ou etiez','faisiez','22h','22 h','heure','alibi','soir','23'],a:"Vers 21 h 30, je suis sorti mettre les poubelles par la porte arrière. Ensuite, j'ai lavé la vaisselle avec Madelaine jusqu'à 22 h."},
+   {k:['derniere fois','vues pour'],a:"Vers 21 h 30, juste avant de sortir les poubelles. Elles jouaient à la console avec Émile."},
+   {k:['poubelle','dehors','sorti'],a:"Je suis sorti à 21 h 31 et revenu à 21 h 38. Il n'y avait personne dehors, et pas une seule trace dans la neige fraîche."},
+   {k:['lampe','cherche','recherche','22 h 30','22h30'],a:"À 22 h 31, j'ai pris ma lampe de poche et je suis sorti par la porte arrière. J'ai suivi les traces jusqu'au stationnement des visiteurs. Là, elles disparaissaient."},
+   {k:['trace','stationnement','neige'],a:"Trois paires de traces : deux petites et une plus grande. Elles allaient vers le stationnement des visiteurs. Ensuite, plus rien, comme si elles étaient montées dans une auto."},
+   {k:['auto','voiture','vehicule'],a:"Dans le stationnement des visiteurs, il y avait l'auto d'Isabelle, celle de François et celle des parents des filles. Je n'ai pas fait attention à laquelle était déneigée."},
+   {k:['chaussure','pointure','botte'],a:"Du 11. Mes traces à moi, ce sont celles près des poubelles, à 21 h 30."},
+   {k:['carte','acces','porte','registre','visiteur'],a:"On a deux cartes visiteurs. La carte 1, je l'ai donnée aux parents des filles. La carte 2, à François."},
+   {k:['vaisselle','cuisine','bizarre','remarque'],a:"Je lavais, Madelaine essuyait. À un moment, vers 21 h 50, elle s'est arrêtée et elle a regardé vers le couloir. Elle n'a rien dit."},
+   {k:['madelaine','femme'],a:"Madelaine est inquiète depuis hier. Je pense qu'elle sait quelque chose, mais elle ne me dit rien."},
+   {k:['azalee','sarah','filles','petites','victime','soeur'],a:"Vers 22 h 15, leurs parents les cherchaient partout. Moi, je les avais vues vers 21 h 30, avant de sortir les poubelles."},
+   {k:['emile','cousin','cadeau'],a:"Émile est un bon garçon. Il ne ferait jamais de mal à ses cousines. Il les suit comme un grand frère."},
+   {k:['francois','fils'],a:"François ? Il est resté avec nous presque toute la soirée. Il est allé souvent dans la cuisine, par contre."},
+   {k:['isabelle','fille','tante'],a:"Isabelle était nerveuse toute la soirée. Elle regardait souvent son téléphone, même pendant le souper."},
+   {k:['telephone de','regardait','souper'],a:"Pendant le souper, Isabelle avait son téléphone sur ses genoux. Madelaine lui a même demandé de le ranger."},
+   {k:['vase','cristal'],a:"Le vase de Madelaine ? Je ne savais pas qu'il était cassé. Elle va avoir de la peine, il venait de sa mère."},
+   {k:['message','cellulaire','numero','masque'],a:"Un message d'un numéro masqué ? N'importe qui peut faire ça avec un cellulaire, paraît-il."},
+   {k:['manteau'],a:"Quand je suis sorti à 22 h 31, j'ai remarqué que les manteaux des filles n'étaient plus sur le lit de la chambre d'amis."},
+   {k:['bruit','entendu','bip'],a:"Avec l'eau de la vaisselle, je n'ai pas entendu grand-chose. Mais la porte arrière fait un bip quand on passe une carte, et j'en ai entendu un vers 21 h 50. J'ai pensé que quelqu'un allait à son auto."},
+   {k:['condo','immeuble'],a:"On habite au rez-de-chaussée. La porte arrière donne directement sur le stationnement des visiteurs."},
+   {k:['fete','soiree','noel'],a:"C'était une belle fête, jusqu'à ce que les filles disparaissent. Je n'arrive pas à y croire."},
+   {k:['secret','famille'],a:"Des secrets ? Toutes les familles en ont. Ce n'est pas à moi d'en parler."},
+   {k:['soupcon','selon vous','selon toi','qui a fait','qui croy','qui crois'],a:"Je ne veux accuser personne de ma famille. Mais quelqu'un ment, ça, j'en suis sûr."}
+  ],
+  secrets:[{p:'traces',q:"Les grandes traces sont des bottes de femme, pointure 8. Qui chausse du 8 dans la famille ?",a:"Madelaine chausse du 6, j'en suis certain. Du 8… Je pense que c'est la pointure d'Isabelle. Elle se plaint toujours de ne pas trouver de bottes à sa taille."},
+   {p:'registre',q:"La carte Visiteur 2 est sortie à 21 h 52. À qui l'aviez-vous donnée ?",a:"À François. Mais François était au salon avec les parents des filles toute la soirée. Donc quelqu'un d'autre avait sa carte à ce moment-là."},
+   {p:'message',q:"Le message vient d'un numéro masqué. Qui, dans la famille, sait faire ça ?",a:"L'an dernier, c'est Isabelle qui a montré à Madelaine comment bloquer les appels sur le téléphone de la maison. Elle connaît bien ces affaires-là."}]},
+ {id:'emile',nom:'Émile Beaulieu',age:16,r:'-1deg',role:"Cousin des sœurs",
+  desc:"Il était avec Azalée et Sarah tout le long de la fête.",
+  qa:[
+   {k:['ou etiez','faisiez','22h','22 h','heure','alibi','soir','23'],a:"J'étais au salon avec Azalée et Sarah. On jouait à des jeux sur la console. Vers 21 h 50, elles m'ont dit « on revient » et elles sont parties."},
+   {k:['derniere fois','vues pour'],a:"Vers 21 h 50, quand elles sont parties vers le couloir du fond avec leurs manteaux."},
+   {k:['jeu','console','jouer'],a:"On jouait à un jeu de course. Azalée gagnait tout le temps, elle était trop contente."},
+   {k:['parti','revient','pourquoi','partir'],a:"Sarah a regardé son cellulaire, elle a souri et elle a chuchoté quelque chose à Azalée. Elles ont pris leurs manteaux et elles sont parties vers le couloir du fond."},
+   {k:['suivi','suivre','avec elles'],a:"Je voulais y aller, mais Sarah m'a dit : « Non, c'est juste pour nous deux. » J'étais un peu fâché."},
+   {k:['surprise'],a:"Avant le souper, tante Isabelle a chuchoté quelque chose aux filles dans la chambre d'amis. Après, elles parlaient d'une « surprise » toute la soirée."},
+   {k:['cadeau','sac'],a:"Azalée m'a demandé de garder son cadeau dans mon sac, pour ne pas l'oublier en partant. Je le jure !"},
+   {k:['azalee'],a:"Azalée est drôle. Elle a 12 ans et elle veut toujours faire comme Sarah."},
+   {k:['sarah'],a:"Sarah, c'est la plus sérieuse. Si elle est sortie, c'est qu'elle faisait confiance à la personne."},
+   {k:['filles','cousine','victime','soeur'],a:"Ce sont mes cousines, je les adore. Je m'en veux de ne pas les avoir suivies."},
+   {k:['message','cellulaire','telephone','texto'],a:"Sarah a reçu un message, mais elle ne me l'a pas montré. Elle avait l'air excitée, comme si c'était une surprise."},
+   {k:['isabelle','tante','nerveuse','bizarre','remarque'],a:"Ma tante Isabelle était super nerveuse. Vers 21 h 45, je l'ai vue dans le couloir, en train d'écrire sur son téléphone."},
+   {k:['revenue','retour','revenir','22 h 10','22h10'],a:"Vers 22 h 10, tante Isabelle est revenue au salon. Elle avait les joues toutes rouges et il y avait de la neige sur ses bottes. Elle a dit qu'elle avait chaud."},
+   {k:['francois','oncle'],a:"Mon oncle François avait l'air stressé après le souper. Il est allé souvent dans la cuisine."},
+   {k:['madelaine','grand-mere','grand-maman'],a:"Grand-maman était bizarre après la disparition. Elle regardait tante Isabelle sans rien dire."},
+   {k:['richard','grand-pere','grand-papa'],a:"Grand-papa est sorti chercher les filles avec une lampe de poche. Moi, je voulais y aller aussi, mais ils ont dit non."},
+   {k:['parents'],a:"Les parents des filles étaient au salon avec mon oncle François. Ils parlaient de hockey."},
+   {k:['chaussure','pointure','botte','trace'],a:"Du 10. Et je ne suis pas sorti, demandez à n'importe qui au salon."},
+   {k:['vase','cristal','verre'],a:"J'ai entendu un bruit de verre cassé vers 20 h, dans la salle à manger. Mon oncle François était là."},
+   {k:['carte','acces','porte'],a:"Je n'ai jamais eu de carte. Je suis trop jeune, ils disent."},
+   {k:['manteau'],a:"Les filles ont pris leurs manteaux sur le lit de la chambre d'amis. Tante Isabelle aussi est passée par la chambre juste avant."},
+   {k:['peur','fache','triste'],a:"J'ai peur qu'on pense que c'est moi, à cause du cadeau. Mais je n'ai rien fait !"},
+   {k:['secret','famille'],a:"Je sais que les adultes se parlent tout bas quand Isabelle est là. Personne ne veut me dire pourquoi."},
+   {k:['soupcon','selon vous','selon toi','qui a fait','qui croy','qui crois'],a:"Je ne sais pas… mais tante Isabelle a menti. Elle n'est pas restée dans la cuisine, je l'ai vue dans le couloir."}
+  ],
+  secrets:[{p:'cadeau',q:"Pourquoi ne pas avoir dit tout de suite que le cadeau d'Azalée était dans ton sac ?",a:"J'avais peur qu'on m'accuse ! Mais c'est vrai, elle me l'a donné vers 21 h 30. Elle a dit : « Garde-le, on a une surprise à aller voir tantôt. »"},
+   {p:'message',q:"Sarah a reçu le message à 21 h 47. Où était ta tante Isabelle à ce moment-là ?",a:"Dans le couloir, en train d'écrire sur son téléphone ! Je l'ai vue à 21 h 45. Deux minutes après, Sarah a reçu le message."},
+   {p:'traces',q:"Les traces montrent une adulte avec les filles. Qui est revenu avec de la neige sur les bottes ?",a:"Tante Isabelle, vers 22 h 10. Elle a dit qu'elle avait chaud, mais ses bottes étaient pleines de neige."}]},
+ {id:'francois',nom:'François Beaulieu',age:42,r:'2deg',role:"Oncle d'Azalée et Sarah",
+  desc:"Il a aidé à préparer le repas et a passé presque toute la soirée avec les invités. Il cache toutefois le fait qu'il a accidentellement cassé un objet de valeur appartenant à Madelaine.",
+  qa:[
+   {k:['ou etiez','faisiez','22h','22 h','heure','alibi','soir','23'],a:"J'étais au salon avec les adultes. On parlait du hockey. Je n'ai pas bougé de là."},
+   {k:['derniere fois','vues pour'],a:"Vers 21 h 45, au salon avec Émile. Après, je ne les ai plus vues."},
+   {k:['hockey','salon'],a:"Le Canadien avait joué la veille. On en parlait avec les parents des filles. Ils peuvent le confirmer."},
+   {k:['repas','souper','cuisine','aide','dinde'],a:"J'ai aidé ma mère à préparer la dinde. J'ai passé une bonne partie de l'après-midi dans la cuisine."},
+   {k:['vase','cristal','casse','brise','evier','cache','objet'],a:"…D'accord. C'est moi qui ai cassé le vase de ma mère, vers 20 h, en desservant la table. J'ai caché les morceaux sous l'évier. J'avais honte. Mais ça n'a rien à voir avec les filles !"},
+   {k:['carte','acces','visiteur','porte'],a:"Papa m'a donné la carte Visiteur 2. Vers 21 h 50, Isabelle me l'a demandée : elle voulait aller chercher quelque chose dans son auto. Je la lui ai prêtée."},
+   {k:['rendu','redonne','remis','retour','rendu la carte','redonne la carte'],a:"Isabelle m'a redonné la carte vers 22 h 10, sans un mot. Elle était essoufflée."},
+   {k:['chercher','auto','voiture'],a:"Elle a dit qu'elle allait chercher un cadeau oublié dans son auto. Mais quand elle est revenue, elle n'avait rien dans les mains."},
+   {k:['isabelle','soeur','tante'],a:"Ma sœur Isabelle ? Elle n'allait pas bien ce soir-là. Elle m'a demandé ma carte d'accès vers 21 h 50."},
+   {k:['azalee','sarah','filles','niece','victime'],a:"Mes nièces ? Je les ai vues jouer avec Émile au salon toute la soirée, jusqu'à 21 h 45 environ."},
+   {k:['emile','fils','cadeau'],a:"Émile, c'est mon fils. Il ne prendrait jamais un cadeau qui n'est pas à lui. Si Azalée le lui a donné, c'est qu'elle lui faisait confiance."},
+   {k:['madelaine','mere','maman'],a:"Ma mère va être tellement déçue pour le vase… Je vais le lui dire moi-même, promis."},
+   {k:['richard','pere','papa'],a:"Papa était dans la cuisine avec maman. Il est sorti chercher les filles avec une lampe de poche."},
+   {k:['parents'],a:"J'étais avec les parents des filles toute la soirée. Ils sont démolis."},
+   {k:['chaussure','pointure','botte','trace'],a:"Du 12. Mes bottes sont restées dans l'entrée toute la soirée."},
+   {k:['message','cellulaire','telephone'],a:"Je n'ai envoyé aucun message. Vous pouvez regarder mon téléphone."},
+   {k:['nerveux','stress','bizarre','remarque'],a:"J'étais stressé, oui… à cause du vase. Je me sentais coupable toute la soirée."},
+   {k:['manteau'],a:"Mon manteau est resté sur le lit de la chambre d'amis. Je ne suis pas sorti."},
+   {k:['secret de famille','famille'],a:"Un secret de famille ? Ça, c'est à Isabelle de vous en parler. Moi, mon seul secret, c'était le vase."},
+   {k:['secret','mentez','menteur'],a:"J'ai menti pour le vase, je l'avoue. Pour tout le reste, je dis la vérité."},
+   {k:['soupcon','selon vous','selon toi','qui a fait','qui croy','qui crois'],a:"Je n'aime pas dire ça de ma sœur… mais pourquoi m'aurait-elle demandé ma carte, puis menti à tout le monde ?"}
+  ],
+  secrets:[{p:'vase',q:"On a retrouvé les morceaux du vase en cristal sous l'évier. C'est vous ?",a:"Oui, c'est moi. Je l'ai cassé par accident et je l'ai caché. Je vais tout avouer à ma mère. Mais je vous jure que je n'ai pas quitté le salon après."},
+   {p:'registre',q:"La carte Visiteur 2 est sortie à 21 h 52 et rentrée à 22 h 09. Qui l'avait ?",a:"Isabelle. Je la lui ai prêtée vers 21 h 50 et elle me l'a rendue vers 22 h 10. Les heures correspondent exactement."},
+   {p:'traces',q:"Les traces sont des bottes de femme, pointure 8. Savez-vous qui chausse du 8 ?",a:"Isabelle. Je le sais, je lui ai acheté des bottes pour sa fête l'an dernier. Du 8."},
+   {p:'cadeau',q:"Le cadeau d'Azalée était dans le sac de votre fils Émile. Comment l'expliquez-vous ?",a:"Émile m'a tout raconté : Azalée le lui a confié parce qu'elle allait voir une « surprise ». Mon fils n'a rien volé."}]},
+ {id:'isabelle',nom:'Isabelle Beaulieu',age:38,r:'-1.5deg',role:"Tante d'Azalée et Sarah",
+  desc:"Elle était gentille avec les deux sœurs et prétend être restée dans la cuisine. Pourtant, Madelaine l'a vue sortir et Émile l'a trouvée nerveuse. Elle cache un secret de famille.",
+  qa:[
+   {k:['ou etiez','faisiez','22h','22 h','heure','alibi','soir','23'],a:"J'étais dans la cuisine. Toute la soirée. Je n'en suis pas sortie."},
+   {k:['cuisine','restes'],a:"Je rangeais les restes dans des plats. Il y en avait beaucoup."},
+   {k:['vaisselle'],a:"Mes parents faisaient la vaisselle. Moi, je… je rangeais. À côté d'eux."},
+   {k:['sorti','dehors','air'],a:"Non, je ne suis pas sortie. Pourquoi je serais sortie ? Il faisait moins vingt !"},
+   {k:['auto','voiture'],a:"Mon auto est restée dans le stationnement des visiteurs toute la soirée. Je n'y suis pas allée."},
+   {k:['manteau'],a:"Mon manteau était sur le lit de la chambre d'amis, comme ceux de tout le monde."},
+   {k:['joues','rouge','essouffle','chaud'],a:"J'avais chaud, c'est tout. Il fait toujours trop chaud chez mes parents."},
+   {k:['neige sur','bottes mouillees','mouille'],a:"De la neige sur mes bottes ? Je… je les avais mises en arrivant, à 17 h. Elle n'avait pas fondu, c'est tout."},
+   {k:['nerveuse','stress'],a:"Nerveuse ? Je suis fatiguée, c'est tout. Les fêtes, c'est beaucoup."},
+   {k:['message','cellulaire','telephone','texto','batterie'],a:"Mon téléphone était à plat depuis 21 h. Je n'ai envoyé aucun message."},
+   {k:['numero masque','masquer'],a:"Je ne sais même pas comment on masque son numéro. Vraiment."},
+   {k:['carte','acces','visiteur','porte'],a:"Une carte ? Je n'ai jamais eu de carte d'accès."},
+   {k:['surprise'],a:"Quelle surprise ? Je n'ai rien promis à personne."},
+   {k:['chuchote','chambre d'],a:"Je n'ai rien chuchoté aux filles. On a joué aux cartes, c'est tout."},
+   {k:['azalee'],a:"Azalée est adorable. Elle m'a montré ses dessins avant le souper."},
+   {k:['sarah'],a:"Sarah est une grande fille. Elle me fait confiance… enfin, elle m'aime bien."},
+   {k:['filles','niece','victime'],a:"J'adore mes nièces. J'ai joué aux cartes avec elles avant le souper. Je… je suis tellement inquiète."},
+   {k:['secret','famille'],a:"Ça ne regarde personne. Ça n'a rien à voir avec les filles. Passons à autre chose."},
+   {k:['chaussure','pointure','botte'],a:"Je chausse du 8, comme la moitié des femmes du Québec."},
+   {k:['emile','cadeau'],a:"Émile a le cadeau d'Azalée ? Vous voyez, c'est lui qu'il faut interroger, pas moi."},
+   {k:['francois','frere'],a:"François ? Demandez-lui plutôt ce qu'il a fait avec le vase de maman."},
+   {k:['vase','cristal'],a:"J'ai vu François ramasser quelque chose dans la salle à manger vers 20 h. Il avait l'air coupable, lui."},
+   {k:['madelaine','mere','maman'],a:"Ma mère se fait toujours trop de soucis pour moi. Si elle dit qu'elle m'a vue quelque part, elle se trompe."},
+   {k:['richard','pere','papa'],a:"Mon père est sorti chercher les filles. Moi aussi, je voulais aider, mais on m'a dit de rester."},
+   {k:['parents des filles','soeur','beau-frere'],a:"Je ne veux pas parler des parents des filles."},
+   {k:['mentez','menteuse','mensonge','verite'],a:"Je ne mens pas ! Pourquoi tout le monde s'acharne sur moi ?"},
+   {k:['soupcon','selon vous','selon toi','qui a fait','qui croy','qui crois'],a:"Peut-être que les filles sont parties d'elles-mêmes. Les ados font des bêtises, vous savez."},
+   {k:['avocat','droit'],a:"Si vous continuez, je vais appeler un avocat."},
+   {k:['bizarre','remarque'],a:"Rien du tout. Une soirée de Noël normale. Pourquoi ?"},
+   {k:['derniere fois','vues pour'],a:"Je les ai vues au salon vers 21 h 30… ou un peu plus tard. Je ne regardais pas l'heure."}
+  ],
+  secrets:[
+   {p:'message',q:"Émile vous a vue écrire sur votre téléphone à 21 h 45. Votre téléphone n'était pas à plat ?",a:"Il… il se trompe. Ou peut-être que j'ai regardé l'heure. Je ne m'en souviens plus. Arrêtez de me poser des questions sur ce téléphone."},
+   {p:'registre',q:"La carte Visiteur 2 est sortie à 21 h 52. François dit qu'il vous l'a prêtée.",a:"François se trompe… Bon. Je suis peut-être sortie prendre l'air deux minutes. Seule ! Je n'ai pas vu les filles."},
+   {p:'traces',q:"Il y a des bottes de femme, pointure 8, à côté des traces des filles.",a:"Plein de femmes chaussent du 8. Ma mère aussi, peut-être. Vous n'avez aucune preuve contre moi."},
+   {p:'cadeau',q:"Azalée a dit à Émile qu'elle allait voir une « surprise ». Vous leur aviez promis quelque chose ?",a:"Une surprise… Je leur ai peut-être dit que j'avais un autre cadeau pour elles. C'est tout. Ça ne prouve rien."},
+   {p:'vase',q:"Vous accusez François pour le vase. Pourquoi détourner l'attention sur lui ?",a:"Je ne détourne rien ! Je dis juste que je ne suis pas la seule à cacher quelque chose dans cette famille."}
+  ]}
+];
+/* Pour GitHub Pages : collez ici l'URL de votre script Google (voir le guide). Laissez vide sinon. */
+const SCRIPT_URL='';
+const REPLIS=["Je ne comprends pas votre question.","Je n'ai rien à dire là-dessus.","Pouvez-vous être plus précis ?","Hmm… reformulez votre question."];
+/* ====== FIN DU CONTENU ====== */
+
+const KEY='enquete-noel-2026';
+const blank=()=>({uid:'',nom:'',equipe:'',statuts:{},notesS:{},vues:{},notesP:{},interro:{},notesI:{},notes:'',chrono:'',theorie:'',acc:{coupable:'',complice:'aucun',justif:'',preuves:[]},remis:false});
+let S=blank();
+try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(blank(),JSON.parse(raw))}catch(e){}
+if(!S.uid)S.uid='e'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+let tSave;
+const save=()=>{clearTimeout(tSave);tSave=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S));$('#savedTop').textContent='Sauvegardé · '+new Date().toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'})}catch(e){$('#savedTop').textContent='Sauvegarde impossible sur ce navigateur'}pushRemote()},250)};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[’']/g,"'");
+const byId=id=>SUSPECTS.find(s=>s.id===id);
+const initials=n=>n.split(' ').map(w=>w[0]).join('');
+const avatar=(p,big)=>`<svg viewBox="0 0 120 90" role="img" aria-label="Fiche de ${esc(p.nom)}"><rect width="120" height="90" fill="${p.c}"/><rect width="120" height="90" fill="url(#g)" opacity=".35"/><circle cx="60" cy="36" r="17" fill="#1d1a15" opacity=".82"/><path d="M26 90c2-22 16-32 34-32s32 10 34 32z" fill="#1d1a15" opacity=".82"/><text x="8" y="16" font-family="Special Elite,monospace" font-size="11" fill="#fff" opacity=".85">${esc(initials(p.nom))}</text>${big?'<g stroke="#fff" stroke-opacity=".18">'+[20,40,60,80].map(y=>`<line x1="0" x2="120" y1="${y}" y2="${y}"/>`).join('')+'</g>':''}</svg>`;
+const headSvg=p=>`<img src="img/${p.id}.jpg" alt="" class="face">`;
+const STAT={innocent:'Innocent',suspect:'Suspect',tres:'Très suspect'};
+
+/* Accueil */
+$('#nom').value=S.nom;
+const renderWho=()=>{$('#whoTop').textContent='Enquêteur·trice : '+(S.nom||'—');$('#startBtn').textContent=S.nom?'Continuer mon enquête':'Ouvrir le dossier'};
+$('#nom').addEventListener('input',e=>{S.nom=e.target.value.trim();if(S.nom)$('#nomMsg').classList.remove('on');document.body.classList.toggle('locked',!S.nom);renderWho();save()});
+$('#startBtn').addEventListener('click',()=>{if(!S.nom){$('#nomMsg').classList.add('on');$('#nom').focus();return}location.hash='victimes'});
+$('#nom').addEventListener('keydown',e=>{if(e.key==='Enter')$('#startBtn').click()});
+const renderProgress=()=>{
+  const vues=PREUVES.filter(p=>S.vues[p.id]).length;
+  const q=Object.values(S.interro).reduce((n,l)=>n+l.length,0);
+  const cl=Object.keys(S.statuts).length;
+  $('#progress').innerHTML=`<span><b>${vues}/${PREUVES.length}</b> preuves examinées</span><span><b>${q}</b> questions posées</span><span><b>${cl}/${SUSPECTS.length}</b> suspects classés</span><span><b>${S.remis?'Oui':'Non'}</b> dossier remis</span>`;
+  $('#bPreuves').textContent=vues+'/'+PREUVES.length;
+};
+
+/* Victimes */
+$('#victimGrid').innerHTML=VICTIMES.map(v=>`<div><div class="polaroid"><img src="img/${v.id}.jpg" alt="${esc(v.nom)}" style="aspect-ratio:4/5;object-position:top"><span class="cap">${esc(v.nom)}</span></div><div class="note ${v.note}" style="margin-top:14px"><strong>${esc(v.age)}</strong><br>${esc(v.info)}</div></div>`).join('');
+
+/* Suspects */
+const renderSuspects=()=>{
+  $('#suspectGrid').innerHTML=SUSPECTS.map(p=>`<article class="sus paper">
+    <div class="polaroid" style="--r:${p.r}"><img src="img/${p.id}.jpg" alt="${esc(p.nom)}" style="aspect-ratio:4/5;object-position:top"><span class="cap">${esc(p.nom)}</span></div>
+    <div><h3>${esc(p.nom)}</h3><strong>${esc(p.role)} · ${p.age} ans</strong><p style="margin-top:4px">${esc(p.desc)}</p></div>
+    <div class="status" role="group" aria-label="Classement de ${esc(p.nom)}">${Object.entries(STAT).map(([k,l])=>`<button data-id="${p.id}" data-s="${k}" aria-pressed="${S.statuts[p.id]===k}">${l}</button>`).join('')}</div>
+    <label for="ns-${p.id}" style="margin:0">Mes notes</label>
+    <textarea id="ns-${p.id}" data-note="${p.id}" placeholder="Alibi, contradictions…">${esc(S.notesS[p.id]||'')}</textarea>
+    <button class="ghost" data-interro="${p.id}">Interroger</button>
+  </article>`).join('');
+};
+$('#suspectGrid').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.s){const id=b.dataset.id;S.statuts[id]=S.statuts[id]===b.dataset.s?undefined:b.dataset.s;if(!S.statuts[id])delete S.statuts[id];
+    b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',S.statuts[id]===x.dataset.s));save();renderProgress()}
+  if(b.dataset.interro){current=b.dataset.interro;location.hash='interrogatoires'}
+});
+$('#suspectGrid').addEventListener('input',e=>{const id=e.target.dataset.note;if(id){S.notesS[id]=e.target.value;save()}});
+
+/* Preuves */
+const renderEvidence=()=>{
+  $('#evidenceGrid').innerHTML=PREUVES.map((p,i)=>`<button class="card" data-p="${p.id}" aria-label="Examiner : ${esc(p.titre)}"><div class="polaroid" style="transform:rotate(${[-2,1.5,-1,2,-1.5][i]}deg)"><img src="img/${p.img}" alt=""><span class="cap">${esc(p.titre)}</span></div>${S.vues[p.id]?'<span class="seen">Examinée</span>':'<span class="seen new">Nouvelle</span>'}</button>`).join('');
+};
+let openP=null;
+$('#evidenceGrid').addEventListener('click',e=>{const c=e.target.closest('[data-p]');if(c)openEvidence(c.dataset.p)});
+const openEvidence=id=>{
+  const p=PREUVES.find(x=>x.id===id);openP=id;
+  const first=!S.vues[id];S.vues[id]=true;save();
+  $('#dlgImg').src='img/'+p.img;$('#dlgImg').alt=p.titre;$('#dlgTitle').textContent=p.titre;$('#dlgText').textContent=p.texte;
+  const unl=SUSPECTS.filter(s=>s.secrets.some(x=>x.p===id)).map(s=>s.nom);
+  $('#dlgUnlock').textContent=unl.length?(first?'Nouvelle piste ! Cette preuve débloque une question spéciale dans l\'interrogatoire de : ':'Cette preuve débloque une question spéciale pour : ')+unl.join(', ')+'.':'';
+  $('#dlgNote').value=S.notesP[id]||'';
+  $('#dlg').showModal();renderEvidence();renderProgress();
+};
+$('#dlgNote').addEventListener('input',e=>{if(openP){S.notesP[openP]=e.target.value;save()}});
+$('#dlgClose').addEventListener('click',()=>$('#dlg').close());
+$('#dlg').addEventListener('click',e=>{if(e.target===$('#dlg'))$('#dlg').close()});
+
+/* Interrogatoires */
+let current=null,misses=0;
+const renderPicker=()=>{$('#picker').innerHTML=SUSPECTS.map(p=>`<button data-pick="${p.id}" aria-pressed="${current===p.id}">${headSvg(p)}<span>${esc(p.nom)}</span></button>`).join('')};
+$('#picker').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(b){current=b.dataset.pick;misses=0;renderPicker();renderRoom()}});
+const secretsFor=p=>p.secrets.filter(x=>S.vues[x.p]);
+const renderRoom=()=>{
+  const p=byId(current),note=$('#roomNote');
+  if(!p){note.disabled=true;return}
+  const log=S.interro[p.id]||[];
+  const asked=new Set(log.map(l=>l.q));
+  const titre=id=>(PREUVES.find(x=>x.id===id)||{}).titre||id;
+  const sec=secretsFor(p).filter(x=>!asked.has(x.q));
+  const pistes=p.secrets.map(x=>{
+    if(asked.has(x.q))return `<div class="piste done"><span class="lab">Posée</span><span>${esc(x.q)}</span></div>`;
+    if(S.vues[x.p]){const i=sec.indexOf(x);return `<button class="piste" data-sec="${i}"><span class="lab">Nouvelle piste</span><span>${esc(x.q)}</span></button>`}
+    return `<div class="piste"><span class="lab">Verrouillée</span><span>Ouvre la preuve « ${esc(titre(x.p))} » pour débloquer cette piste.</span></div>`}).join('');
+  const IDEES=['Où étiez-vous vers 22 h ?','Quand avez-vous vu les filles pour la dernière fois ?','Quelle est votre pointure ?','Avez-vous une carte d\'accès ?','Avez-vous remarqué quelque chose de bizarre ?',...SUSPECTS.filter(o=>o.id!==p.id).map(o=>'Que pensez-vous de '+o.nom.split(' ')[0]+' ?')];
+  $('#room').innerHTML=`<div class="head">${headSvg(p)}<div><h3 style="color:#f1e8d2">${esc(p.nom)}</h3><span style="color:#b9ab8c;font-size:14px">${p.age} ans · ${log.length} question${log.length>1?'s':''} posée${log.length>1?'s':''}</span></div></div>
+   <div class="log" id="log" aria-live="polite">${log.length?log.map(l=>`<div class="q">${esc(l.q)}</div><div class="a${l.s?' secret':''}">${esc(l.a)}</div>`).join(''):'<p class="empty">Pose ta première question. Par exemple : « Où étiez-vous le 23 décembre vers 22 h ? »</p>'}</div>
+   <div class="pistes"><h4>Pistes avec ${esc(p.nom.split(' ')[0])} (${p.secrets.filter(x=>S.vues[x.p]).length}/${p.secrets.length} débloquées)</h4><p class="hint">Clique sur une piste rouge pour poser la question.</p>${pistes}</div>
+   <div class="ideas"><span>Idées de questions :</span>${IDEES.map((t,i)=>`<button type="button" data-idea="${i}">${esc(t)}</button>`).join('')}</div>
+   <form class="ask" id="askForm"><input type="text" id="askInput" aria-label="Ta question" placeholder="Écris ta question…" autocomplete="off"><button class="red">Demander</button></form>`;
+  const lg=$('#log');lg.scrollTop=lg.scrollHeight;
+  note.disabled=false;note.value=S.notesI[p.id]||'';$('#roomNoteLabel').textContent='Notes sur '+p.nom+'.';
+  $('#askForm').addEventListener('submit',e=>{e.preventDefault();ask($('#askInput').value)});
+  $('#room').querySelectorAll('[data-sec]').forEach(b=>b.addEventListener('click',()=>{const x=sec[+b.dataset.sec];push(p,x.q,x.a,true)}));
+  $('#room').querySelectorAll('[data-idea]').forEach(b=>b.addEventListener('click',()=>{const i=$('#askInput');i.value=IDEES[+b.dataset.idea];i.focus()}));
+  renderUnlocked();
+};
+const push=(p,q,a,s)=>{(S.interro[p.id]=S.interro[p.id]||[]).push({q,a,s:!!s});save();renderRoom();renderProgress();setTimeout(()=>{const i=$('#askInput');if(i)i.focus()},0)};
+const ask=raw=>{
+  const q=raw.trim();if(!q)return;const p=byId(current);const n=' '+norm(q)+' ';
+  let best=null,score=0;
+  for(const item of [...p.qa,...COMMUN]){const sc=item.k.filter(k=>n.includes(norm(k))).reduce((t,k)=>t+norm(k).length,0);if(sc>score){score=sc;best=item}}
+  if(/\b(nom|appelez|appelles)\b/.test(n)&&!best)best={a:`Je m'appelle ${p.nom}.`};
+  if(/\b(age|ans)\b/.test(n)&&!best)best={a:`J'ai ${p.age} ans.`};
+  let a;
+  if(best){a=best.a;misses=0}else{a=REPLIS[misses%REPLIS.length];misses++;if(misses>=2)a+=" (Astuce : demande-lui son alibi, ce qu'il ou elle a vu pendant la fête, le cadeau, le message, la carte d'accès, le vase ou les autres suspects.)"}
+  push(p,q,a,false);
+};
+$('#roomNote').addEventListener('input',e=>{if(current){S.notesI[current]=e.target.value;save()}});
+const renderUnlocked=()=>{
+  const items=SUSPECTS.flatMap(p=>secretsFor(p).map(x=>`<li><strong>${esc(p.nom)}</strong> : ${esc(x.q)}</li>`));
+  const total=SUSPECTS.reduce((n,p)=>n+p.secrets.length,0);
+  $('#unlockedList').innerHTML=`<p><b>${items.length} sur ${total}</b> pistes trouvées.</p>`+(items.length?`<ul style="padding-left:18px">${items.join('')}</ul>`:'<p>Aucune pour l\'instant. Va ouvrir des preuves !</p>');
+};
+
+/* Carnet */
+[['cNotes','notes'],['cChrono','chrono'],['cTheorie','theorie']].forEach(([id,k])=>{const t=$('#'+id);t.value=S[k]||'';t.addEventListener('input',()=>{S[k]=t.value;save()})});
+const renderCarnet=()=>{
+  $('#statusList').innerHTML=SUSPECTS.map(p=>{const s=S.statuts[p.id];return`<div><span>${esc(p.nom)}</span><span class="tag ${s||'aucun'}">${s?STAT[s]:'Non classé'}</span></div>`}).join('');
+  const v=PREUVES.filter(p=>S.vues[p.id]);
+  $('#seenList').innerHTML=v.length?'<ul style="padding-left:18px;margin:0">'+v.map(p=>`<li>${esc(p.titre)}${S.notesP[p.id]?' — '+esc(S.notesP[p.id]):''}</li>`).join('')+'</ul>':'<p>Aucune preuve examinée pour l\'instant.</p>';
+};
+const report=()=>{
+  const L=[];L.push('RAPPORT D\'ENQUÊTE — L\'affaire Azalée et Sarah');L.push('Enquêteur·trice : '+(S.nom||'—'));L.push('');
+  if(S.remis){const c=byId(S.acc.coupable);L.push('ACCUSATION : '+(c?c.nom:'—'));L.push('Complice : '+(S.acc.complice==='aucun'?'Aucun':(byId(S.acc.complice)||{}).nom));
+    L.push('Preuves : '+S.acc.preuves.map(id=>PREUVES.find(p=>p.id===id).titre).join(', '));L.push('Justification : '+S.acc.justif);L.push('')}
+  L.push('SUSPECTS');SUSPECTS.forEach(p=>L.push('- '+p.nom+' : '+(STAT[S.statuts[p.id]]||'non classé')+(S.notesS[p.id]?' — '+S.notesS[p.id].replace(/\n/g,' '):'')));
+  L.push('');L.push('MA THÉORIE');L.push(S.theorie||'—');L.push('');L.push('CHRONOLOGIE');L.push(S.chrono||'—');L.push('');L.push('NOTES');L.push(S.notes||'—');
+  return L.join('\n');
+};
+const copy=async(btn,msgEl)=>{try{await navigator.clipboard.writeText(report());msgEl.textContent='Rapport copié ! Colle-le où ton enseignant·e te l\'a demandé.'}catch(e){msgEl.textContent='Copie impossible ici. Sélectionne ton texte manuellement.'}};
+$('#copyBtn').addEventListener('click',e=>copy(e.target,$('#copyMsg')));
+
+/* Accusation */
+$('#aCoupable').innerHTML='<option value="">— Choisis un suspect —</option>'+SUSPECTS.map(p=>`<option value="${p.id}">${esc(p.nom)}</option>`).join('');
+$('#aComplice').innerHTML='<option value="aucun">Non, aucun complice</option>'+SUSPECTS.map(p=>`<option value="${p.id}">Oui : ${esc(p.nom)}</option>`).join('');
+$('#aPreuves').innerHTML=PREUVES.map(p=>`<label class="check"><input type="checkbox" value="${p.id}"> ${esc(p.titre)}</label>`).join('')+`<label class="check"><input type="checkbox" value="interro"> Ce que les suspects ont dit en interrogatoire</label>`;
+const fillAcc=()=>{$('#aCoupable').value=S.acc.coupable;$('#aComplice').value=S.acc.complice;$('#aJustif').value=S.acc.justif;$('#aPreuves').querySelectorAll('input').forEach(i=>i.checked=S.acc.preuves.includes(i.value))};
+const syncAcc=()=>{S.acc.coupable=$('#aCoupable').value;S.acc.complice=$('#aComplice').value;S.acc.justif=$('#aJustif').value;S.acc.preuves=[...$('#aPreuves').querySelectorAll('input:checked')].map(i=>i.value);save()};
+['#aCoupable','#aComplice','#aJustif'].forEach(s=>$(s).addEventListener('input',syncAcc));
+$('#aPreuves').addEventListener('change',syncAcc);
+const renderAcc=()=>{
+  $('#accForm').hidden=S.remis;$('#accDone').hidden=!S.remis;
+  if(S.remis){const c=byId(S.acc.coupable);const k=S.acc.complice==='aucun'?'sans complice':'avec '+byId(S.acc.complice).nom+' comme complice';$('#accSummary').textContent=`${S.nom||'Tu'} accuse ${c.nom}, ${k}.`}
+};
+$('#aSubmit').addEventListener('click',()=>{
+  syncAcc();const m=$('#aMsg');let err='';
+  if(!S.acc.coupable)err='Choisis un coupable.';
+  else if(S.acc.complice===S.acc.coupable)err='Le complice ne peut pas être le coupable.';
+  else if(S.acc.preuves.length<2)err='Coche au moins deux preuves.';
+  else if(S.acc.justif.trim().length<40)err='Ta justification est trop courte. Explique avec tes preuves.';
+  m.textContent=err;m.classList.toggle('on',!!err);if(err)return;
+  S.remis=true;save();renderAcc();renderProgress();
+});
+$('#aEdit').addEventListener('click',()=>{S.remis=false;save();renderAcc();renderProgress()});
+$('#copyBtn2').addEventListener('click',e=>copy(e.target,$('#accSummary')));
+
+let resetArmed=false;
+$('#resetBtn').addEventListener('click',()=>{
+  if(!resetArmed){resetArmed=true;$('#resetBtn').textContent='Cliquer encore pour confirmer';$('#resetMsg').textContent='Tout ton carnet sera effacé.';return}
+  try{localStorage.removeItem(KEY)}catch(e){}S=blank();location.hash='accueil';location.reload();
+});
+
+/* Envoi au dossier de l'enseignant·e (base partagée) */
+let admOk=false,admRows=[],admUnsub=null,admTimer=null,admMdp='';
+let DB=null,myId=null,tPush,pushing=false,pending=false;
+const payload=()=>({enquete:'noel',nom:S.nom,equipe:S.equipe,interro:S.interro,statuts:S.statuts,theorie:S.theorie,acc:S.acc,remis:S.remis,maj:Date.now()});
+function pushRemote(){clearTimeout(tPush);tPush=setTimeout(doPush,1500)}
+async function doPush(){
+  if(!S.nom)return;
+  if(!DB&&SCRIPT_URL){
+    try{await fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({id:S.uid,...payload()})});$('#syncTop').textContent='· Envoyé à l\'enseignant·e'}
+    catch(e){$('#syncTop').textContent='· Envoi impossible (pas de connexion ?)'}
+    return;
+  }
+  if(!DB||!myId)return;
+  if(pushing){pending=true;return}
+  pushing=true;
+  try{await DB.doc('eleves/'+myId).set(payload());$('#syncTop').textContent='· Envoyé à l\'enseignant·e'}
+  catch(e){$('#syncTop').textContent='· Envoi impossible (accès non accordé)'}
+  pushing=false;if(pending){pending=false;doPush()}
+}
+const noDb=()=>{if(SCRIPT_URL){doPush();if(admOk)listenAdmin()}else $('#syncTop').textContent='· Réponses gardées sur cet ordinateur seulement'};
+(async()=>{
+  if(!window.claude||typeof window.claude.use!=='function'){noDb();return}
+  try{
+    const [db,user]=await Promise.all([window.claude?.use('db'),window.claude?.use('user')]);
+    if(!db||!user){noDb();return}
+    DB=db;myId=await user.id();
+    if(!myId){DB=null;noDb();return}
+    doPush();
+    if(admOk)listenAdmin();
+  }catch(e){DB=null;noDb()}
+})();
+
+/* Admin */
+const ADMIN_MDP='1418';
+const renderAdmin=()=>{$('#admLock').hidden=admOk;$('#admOpen').hidden=!admOk;if(admOk)drawAdmin()};
+const tryAdm=()=>{const ok=$('#admCode').value.trim()===ADMIN_MDP;$('#admMsg').classList.toggle('on',!ok);if(ok){admOk=true;admMdp=$('#admCode').value.trim();$('#admCode').value='';renderAdmin();listenAdmin()}};
+$('#admBtn').addEventListener('click',tryAdm);
+$('#admCode').addEventListener('keydown',e=>{if(e.key==='Enter')tryAdm()});
+$('#admLogout').addEventListener('click',()=>{admOk=false;if(admUnsub){admUnsub();admUnsub=null}location.hash='accueil'});
+$('#admSearch').addEventListener('input',drawAdmin);
+function listenAdmin(){
+  if(admUnsub)return;
+  if(!DB&&SCRIPT_URL){
+    const load=async()=>{
+      try{const r=await fetch(SCRIPT_URL+'?mdp='+encodeURIComponent(admMdp));const d=await r.json();
+        if(!Array.isArray(d)){$('#admStatus').textContent='Le script Google a refusé la lecture (mot de passe ?).';return}
+        admRows=d.filter(x=>x&&typeof x==='object'&&x.enquete==='noel');drawAdmin()}
+      catch(e){$('#admStatus').textContent='Impossible de lire la Google Sheet pour le moment.'}
+    };
+    load();const iv=setInterval(load,20000);admUnsub=()=>clearInterval(iv);return;
+  }
+  if(!DB){$('#admStatus').textContent="Aucune base partagée n'est branchée : les réponses restent sur chaque ordinateur. Sur GitHub, branchez la Google Sheet (voir le guide).";return}
+  clearTimeout(admTimer);
+  admTimer=setTimeout(()=>{$('#admStatus').textContent="Les dossiers tardent à arriver. Vérifiez votre connexion."},10000);
+  try{
+    admUnsub=DB.collection('eleves').onSnapshot(snap=>{
+      clearTimeout(admTimer);
+      admRows=(snap.docs||snap).map(d=>({id:d.id,...(typeof d.data==='function'?d.data():d)})).filter(r=>r.enquete==='noel');
+      drawAdmin();
+    },err=>{clearTimeout(admTimer);$('#admStatus').textContent="Lecture refusée : seul·e la ou le propriétaire de la page peut voir les dossiers des élèves."});
+  }catch(e){clearTimeout(admTimer);$('#admStatus').textContent="Lecture impossible pour le moment."}
+}
+function drawAdmin(){
+  if(!admOk)return;
+  const q=norm($('#admSearch').value.trim());
+  const rows=admRows.filter(r=>r&&typeof r.nom==='string'&&r.nom).filter(r=>(!q||norm(r.nom).includes(q))).sort((a,b)=>String(a.nom).localeCompare(String(b.nom),'fr'));
+  const all=admRows.filter(r=>r&&r.nom);
+  const remis=all.filter(r=>r.remis);
+  $('#admStatus').textContent=`${all.length} élève${all.length>1?'s':''} · ${remis.length} accusation${remis.length>1?'s':''} remise${remis.length>1?'s':''}. Mise à jour en direct.`;
+  const cnt={};remis.forEach(r=>{const c=byId(r.acc&&r.acc.coupable);if(c)cnt[c.nom]=(cnt[c.nom]||0)+1});
+  $('#admTally').innerHTML=Object.keys(cnt).length?Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([n,c])=>`<span>${esc(n)} : <b>${c}</b></span>`).join(''):'<span>Aucune accusation pour l\'instant</span>';
+  $('#admList').innerHTML=rows.length?rows.map(r=>{
+    const acc=r.acc||{};const c=byId(acc.coupable);const k=acc.complice&&acc.complice!=='aucun'?byId(acc.complice):null;
+    const pr=Array.isArray(acc.preuves)?acc.preuves.map(id=>id==='interro'?'Interrogatoires':(PREUVES.find(p=>p.id===id)||{}).titre).filter(Boolean):[];
+    const inter=r.interro&&typeof r.interro==='object'?r.interro:{};
+    const nq=Object.values(inter).reduce((n,l)=>n+(Array.isArray(l)?l.length:0),0);
+    const qaHtml=SUSPECTS.filter(p=>Array.isArray(inter[p.id])&&inter[p.id].length).map(p=>`<details><summary>${esc(p.nom)} (${inter[p.id].length})</summary>${inter[p.id].map(l=>`<div class="qa"><b>Q :</b> ${esc(l.q||'')}<br><span class="small">R : ${esc(l.a||'')}</span></div>`).join('')}</details>`).join('');
+    const maj=r.maj?new Date(+r.maj).toLocaleString('fr-CA',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+    return `<article class="stu">
+      <div class="row" style="justify-content:space-between"><h3>${esc(r.nom)}</h3><span class="tag ${r.remis?'tres':'aucun'}">${r.remis?'Accusation remise':'En cours'}</span></div>
+      <span class="small">${nq} question${nq>1?'s':''} posée${nq>1?'s':''}${maj?' · '+esc(maj):''}</span>
+      ${r.remis?`<div><strong>Accuse :</strong> ${esc(c?c.nom:'—')}<br><strong>Complice :</strong> ${esc(k?k.nom:'Aucun')}<br><strong>Preuves :</strong> ${esc(pr.join(', ')||'—')}<br><strong>Justification :</strong> ${esc(acc.justif||'—')}</div>`:'<p class="small" style="margin:0">Pas encore d\'accusation remise.</p>'}
+      ${r.theorie?`<div><strong>Théorie :</strong> ${esc(r.theorie)}</div>`:''}
+      ${qaHtml||'<p class="small" style="margin:0">Aucune question posée.</p>'}
+    </article>`}).join(''):'<p class="small">Aucun élève pour l\'instant.</p>';
+}
+
+/* Routage */
+const VIEWS=['accueil','victimes','suspects','preuves','interrogatoires','carnet','accusation','admin'];
+const route=()=>{
+  const h=location.hash.slice(1);let v=VIEWS.includes(h)?h:'accueil';
+  if(!S.nom&&v!=='accueil'&&v!=='admin'){v='accueil';history.replaceState(null,'','#accueil');$('#nomMsg').classList.add('on');setTimeout(()=>$('#nom').focus(),50)}
+  document.body.classList.toggle('locked',!S.nom);
+  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+  document.querySelectorAll('#nav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  if(v==='suspects')renderSuspects();
+  if(v==='preuves')renderEvidence();
+  if(v==='interrogatoires'){renderPicker();renderRoom();renderUnlocked()}
+  if(v==='carnet')renderCarnet();
+  if(v==='accusation'){fillAcc();renderAcc()}
+  if(v==='admin')renderAdmin();
+  renderProgress();window.scrollTo({top:0});
+};
+addEventListener('hashchange',route);
+renderWho();route();
+}
+</script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient></defs></svg>
+</body>
+</html>
