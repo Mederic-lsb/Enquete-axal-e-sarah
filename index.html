@@ -70,7 +70,8 @@ body.locked nav a:not([href="#accueil"]){opacity:.4}
 .stu details{border-top:1px dashed var(--line);padding-top:8px}.stu summary{cursor:pointer;font-weight:700;min-height:32px}
 .stu .qa{font-size:15px;margin:6px 0 0 4px}.stu .qa b{font-weight:700}
 .tally{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 22px}.tally span{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:6px 14px;font-size:15px}
-.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0 6px}.toolbar input{max-width:300px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0 6px}
+.stu .del{align-self:flex-start;font-size:13px;min-height:36px;padding:6px 12px;border-width:1.5px;background:transparent;color:var(--red);border-color:var(--red)}.toolbar input{max-width:300px}
 .progress{display:flex;gap:18px;flex-wrap:wrap;margin-top:18px;font-size:15px;color:var(--soft)}
 .progress b{color:var(--ink);font-size:20px;font-family:"Special Elite",monospace}
 /* Victimes */
@@ -191,6 +192,7 @@ footer{text-align:center;font-size:14px;color:var(--soft);padding-bottom:30px}
         <div class="paper" id="startBox">
           <label for="nom">Ton nom d'enquêteur·trice</label>
           <input type="text" id="nom" autocomplete="off" placeholder="Ex. : Agente Mathilde" required aria-describedby="nomMsg">
+          <div class="msg" id="resetNotice" style="margin-bottom:8px">Ton enseignant·e a remis l'enquête à zéro. Écris ton nom pour recommencer.</div>
           <div class="msg" id="nomMsg" style="margin-top:8px">Écris ton nom d'enquêteur·trice pour ouvrir le dossier.</div>
           <div class="row" style="margin-top:16px">
             <button class="red" id="startBtn">Ouvrir le dossier</button>
@@ -345,7 +347,28 @@ footer{text-align:center;font-size:14px;color:var(--soft);padding-bottom:30px}
       <div class="tally" id="admTally"></div>
       <div class="toolbar">
         <input type="text" id="admSearch" placeholder="Chercher un élève…" aria-label="Chercher un élève">
+        <select id="admFiltre" aria-label="Filtrer les élèves" style="max-width:230px">
+          <option value="">Tous les élèves</option>
+          <option value="remis">Accusation remise</option>
+          <option value="cours">Pas encore remis</option>
+        </select>
+        <select id="admTri" aria-label="Trier les élèves" style="max-width:200px">
+          <option value="nom">Trier par nom</option>
+          <option value="recent">Plus récents d'abord</option>
+          <option value="questions">Plus de questions</option>
+        </select>
+      </div>
+      <div class="toolbar">
+        <button class="ghost" id="admRefresh">Actualiser</button>
+        <button class="ghost" id="admCopy">Copier le tableau (Excel / Sheets)</button>
         <button class="ghost" id="admLogout">Fermer l'admin</button>
+        <button class="red" id="admReset">Reset : effacer toutes les réponses</button>
+        <span class="saved" id="admMsg2" role="status"></span>
+      </div>
+      <div class="secretbox" id="admResetBox" hidden style="margin:8px 0 16px">
+        <h3>Effacer toutes les réponses ?</h3>
+        <p>Toutes les réponses des élèves pour cette enquête seront supprimées de la Google Sheet. Les carnets des élèves seront aussi remis à zéro la prochaine fois qu'ils ouvriront le site. <strong>On ne peut pas annuler.</strong></p>
+        <div class="row"><button class="red" id="admResetYes">Oui, tout effacer</button><button class="ghost" id="admResetNo">Annuler</button></div>
       </div>
       <div class="grid" id="admList" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr))"></div>
     </div>
@@ -739,9 +762,9 @@ $('#resetBtn').addEventListener('click',()=>{
 });
 
 /* Envoi au dossier de l'enseignant·e (base partagée) */
-let admOk=false,admRows=[],admUnsub=null,admTimer=null,admMdp='';
+let admOk=false,admRows=[],admUnsub=null,admTimer=null,admMdp='',admLoad=null,admDelArmed=null;
 let DB=null,myId=null,tPush,pushing=false,pending=false;
-const payload=()=>({enquete:'noel',nom:S.nom,equipe:S.equipe,interro:S.interro,statuts:S.statuts,theorie:S.theorie,acc:S.acc,remis:S.remis,maj:Date.now()});
+const payload=()=>({enquete:'noel',partie:S.partie||'',nom:S.nom,equipe:S.equipe,interro:S.interro,statuts:S.statuts,theorie:S.theorie,acc:S.acc,remis:S.remis,maj:Date.now()});
 function pushRemote(){clearTimeout(tPush);tPush=setTimeout(doPush,1500)}
 async function doPush(){
   if(!S.nom)return;
@@ -757,7 +780,15 @@ async function doPush(){
   catch(e){$('#syncTop').textContent='· Envoi impossible (accès non accordé)'}
   pushing=false;if(pending){pending=false;doPush()}
 }
-const noDb=()=>{if(SCRIPT_URL){doPush();if(admOk)listenAdmin()}else $('#syncTop').textContent='· Réponses gardées sur cet ordinateur seulement'};
+const checkPartie=async()=>{
+  try{const r=await fetch(SCRIPT_URL+'?partie=1&enquete=noel');const d=await r.json();const pt=d&&d.partie?String(d.partie):'';
+    if(!pt)return;
+    if(S.partie&&S.partie!==pt){try{localStorage.removeItem(KEY);localStorage.setItem(KEY+'-notice','1')}catch(e){}S=blank();S.partie=pt;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}location.hash='accueil';location.reload();return 'reload'}
+    if(!S.partie){S.partie=pt;save()}
+  }catch(e){}
+};
+const noDb=async()=>{if(SCRIPT_URL){if(await checkPartie()==='reload')return;doPush();if(admOk)listenAdmin()}else $('#syncTop').textContent='· Réponses gardées sur cet ordinateur seulement'};
+try{if(localStorage.getItem(KEY+'-notice')){localStorage.removeItem(KEY+'-notice');$('#resetNotice').classList.add('on')}}catch(e){}
 (async()=>{
   if(!window.claude||typeof window.claude.use!=='function'){noDb();return}
   try{
@@ -777,7 +808,48 @@ const tryAdm=()=>{const ok=$('#admCode').value.trim()===ADMIN_MDP;$('#admMsg').c
 $('#admBtn').addEventListener('click',tryAdm);
 $('#admCode').addEventListener('keydown',e=>{if(e.key==='Enter')tryAdm()});
 $('#admLogout').addEventListener('click',()=>{admOk=false;if(admUnsub){admUnsub();admUnsub=null}location.hash='accueil'});
-$('#admSearch').addEventListener('input',drawAdmin);
+['#admSearch','#admFiltre','#admTri'].forEach(x=>$(x).addEventListener('input',drawAdmin));
+const admSay=t=>{$('#admMsg2').textContent=t};
+const admAction=async(body)=>{
+  if(!DB&&SCRIPT_URL){
+    await fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,mdp:admMdp,enquete:'noel'})});
+    await new Promise(r=>setTimeout(r,1500));if(admLoad)await admLoad();return;
+  }
+  if(DB){
+    const ids=body.action==='reset'?admRows.map(r=>r.id):[body.id];
+    for(const id of ids){try{await DB.doc('eleves/'+id).delete()}catch(e){}}
+    return;
+  }
+  throw new Error('aucune base');
+};
+$('#admRefresh').addEventListener('click',async()=>{admSay('Actualisation…');if(admLoad)await admLoad();admSay('À jour.')});
+$('#admReset').addEventListener('click',()=>{$('#admResetBox').hidden=false;$('#admResetNo').focus()});
+$('#admResetNo').addEventListener('click',()=>{$('#admResetBox').hidden=true});
+$('#admResetYes').addEventListener('click',async()=>{
+  $('#admResetYes').disabled=true;admSay('Effacement en cours…');
+  try{await admAction({action:'reset'});admSay('Toutes les réponses ont été effacées.')}
+  catch(e){admSay('Impossible d\'effacer : aucune base branchée.')}
+  $('#admResetYes').disabled=false;$('#admResetBox').hidden=true;
+});
+$('#admList').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-del]');if(!b)return;
+  const id=b.dataset.del;
+  if(admDelArmed!==id){admDelArmed=id;b.textContent='Cliquer encore pour supprimer';return}
+  admDelArmed=null;b.disabled=true;b.textContent='Suppression…';
+  try{await admAction({action:'supprimer',id});admSay('Élève supprimé.')}catch(err){admSay('Suppression impossible.')}
+});
+$('#admCopy').addEventListener('click',async()=>{
+  const clean=t=>String(t||'').replace(/[\t\n\r]+/g,' ');
+  const lignes=[['Nom','Accusation remise','Coupable','Complice','Preuves','Justification','Questions posées','Pistes trouvées','Théorie'].join('\t')];
+  admRows.filter(r=>r&&r.nom).forEach(r=>{
+    const acc=r.acc||{};const c=byId(acc.coupable);const k=acc.complice&&acc.complice!=='aucun'?byId(acc.complice):null;
+    const pr=Array.isArray(acc.preuves)?acc.preuves.map(id=>id==='interro'?'Interrogatoires':(PREUVES.find(p=>p.id===id)||{}).titre).filter(Boolean).join(', '):'';
+    const inter=r.interro&&typeof r.interro==='object'?r.interro:{};
+    const all=Object.values(inter).flat().filter(Boolean);
+    lignes.push([r.nom,r.remis?'oui':'non',c?c.nom:'',k?k.nom:(r.remis?'Aucun':''),pr,acc.justif,all.length,all.filter(l=>l.s).length,r.theorie].map(clean).join('\t'));
+  });
+  try{await navigator.clipboard.writeText(lignes.join('\n'));admSay('Tableau copié ! Collez-le dans Excel ou Google Sheets.')}catch(e){admSay('Copie impossible dans ce navigateur.')}
+});
 function listenAdmin(){
   if(admUnsub)return;
   if(!DB&&SCRIPT_URL){
@@ -787,7 +859,7 @@ function listenAdmin(){
         admRows=d.filter(x=>x&&typeof x==='object'&&x.enquete==='noel');drawAdmin()}
       catch(e){$('#admStatus').textContent='Impossible de lire la Google Sheet pour le moment.'}
     };
-    load();const iv=setInterval(load,20000);admUnsub=()=>clearInterval(iv);return;
+    admLoad=load;load();const iv=setInterval(load,20000);admUnsub=()=>{clearInterval(iv);admLoad=null};return;
   }
   if(!DB){$('#admStatus').textContent="Aucune base partagée n'est branchée : les réponses restent sur chaque ordinateur. Sur GitHub, branchez la Google Sheet (voir le guide).";return}
   clearTimeout(admTimer);
@@ -803,7 +875,10 @@ function listenAdmin(){
 function drawAdmin(){
   if(!admOk)return;
   const q=norm($('#admSearch').value.trim());
-  const rows=admRows.filter(r=>r&&typeof r.nom==='string'&&r.nom).filter(r=>(!q||norm(r.nom).includes(q))).sort((a,b)=>String(a.nom).localeCompare(String(b.nom),'fr'));
+  const f=$('#admFiltre').value,tri=$('#admTri').value;
+  const nbq=r=>Object.values(r.interro&&typeof r.interro==='object'?r.interro:{}).reduce((n,l)=>n+(Array.isArray(l)?l.length:0),0);
+  const rows=admRows.filter(r=>r&&typeof r.nom==='string'&&r.nom).filter(r=>(!q||norm(r.nom).includes(q))&&(!f||(f==='remis'?r.remis:!r.remis)))
+    .sort(tri==='recent'?(a,b)=>(+b.maj||0)-(+a.maj||0):tri==='questions'?(a,b)=>nbq(b)-nbq(a):(a,b)=>String(a.nom).localeCompare(String(b.nom),'fr'));
   const all=admRows.filter(r=>r&&r.nom);
   const remis=all.filter(r=>r.remis);
   $('#admStatus').textContent=`${all.length} élève${all.length>1?'s':''} · ${remis.length} accusation${remis.length>1?'s':''} remise${remis.length>1?'s':''}. Mise à jour en direct.`;
@@ -814,14 +889,16 @@ function drawAdmin(){
     const pr=Array.isArray(acc.preuves)?acc.preuves.map(id=>id==='interro'?'Interrogatoires':(PREUVES.find(p=>p.id===id)||{}).titre).filter(Boolean):[];
     const inter=r.interro&&typeof r.interro==='object'?r.interro:{};
     const nq=Object.values(inter).reduce((n,l)=>n+(Array.isArray(l)?l.length:0),0);
+    const np=Object.values(inter).flat().filter(l=>l&&l.s).length;
     const qaHtml=SUSPECTS.filter(p=>Array.isArray(inter[p.id])&&inter[p.id].length).map(p=>`<details><summary>${esc(p.nom)} (${inter[p.id].length})</summary>${inter[p.id].map(l=>`<div class="qa"><b>Q :</b> ${esc(l.q||'')}<br><span class="small">R : ${esc(l.a||'')}</span></div>`).join('')}</details>`).join('');
     const maj=r.maj?new Date(+r.maj).toLocaleString('fr-CA',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
     return `<article class="stu">
       <div class="row" style="justify-content:space-between"><h3>${esc(r.nom)}</h3><span class="tag ${r.remis?'tres':'aucun'}">${r.remis?'Accusation remise':'En cours'}</span></div>
-      <span class="small">${nq} question${nq>1?'s':''} posée${nq>1?'s':''}${maj?' · '+esc(maj):''}</span>
+      <span class="small">${nq} question${nq>1?'s':''} posée${nq>1?'s':''} · ${np} piste${np>1?'s':''} trouvée${np>1?'s':''}${maj?' · '+esc(maj):''}</span>
       ${r.remis?`<div><strong>Accuse :</strong> ${esc(c?c.nom:'—')}<br><strong>Complice :</strong> ${esc(k?k.nom:'Aucun')}<br><strong>Preuves :</strong> ${esc(pr.join(', ')||'—')}<br><strong>Justification :</strong> ${esc(acc.justif||'—')}</div>`:'<p class="small" style="margin:0">Pas encore d\'accusation remise.</p>'}
       ${r.theorie?`<div><strong>Théorie :</strong> ${esc(r.theorie)}</div>`:''}
       ${qaHtml||'<p class="small" style="margin:0">Aucune question posée.</p>'}
+      ${r.id?`<button class="del" data-del="${esc(r.id)}">Supprimer cet élève</button>`:''}
     </article>`}).join(''):'<p class="small">Aucun élève pour l\'instant.</p>';
 }
 

@@ -34,14 +34,50 @@ function feuille_() {
   return sh;
 }
 
-// Les élèves envoient leur dossier ici (une ligne par élève, mise à jour à chaque changement).
+// Numéro de « partie » de chaque enquête. Le bouton Reset de l'Admin le fait avancer :
+// les carnets des élèves de l'ancienne partie s'effacent alors à leur prochaine visite.
+function partie_(enquete) {
+  return PropertiesService.getScriptProperties().getProperty('PARTIE_' + (enquete || 'aucune')) || '1';
+}
+
+function enqueteDeLigne_(json) {
+  try { return JSON.parse(json).enquete || ''; } catch (err) { return ''; }
+}
+
 function doPost(e) {
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
     const d = JSON.parse(e.postData.contents);
-    if (!d.id) return sortie_({ ok: false });
     const sh = feuille_();
+
+    // Actions de l'Admin (mot de passe obligatoire)
+    if (d.action) {
+      if (d.mdp !== MOT_DE_PASSE) return sortie_({ ok: false, erreur: 'mot de passe' });
+      const n = sh.getLastRow();
+      const lignes = n > 1 ? sh.getRange(2, 1, n - 1, 9).getValues() : [];
+      if (d.action === 'reset') {
+        // Efface toutes les réponses de cette enquête et commence une nouvelle partie
+        for (let i = lignes.length - 1; i >= 0; i--) {
+          const enq = enqueteDeLigne_(lignes[i][8]);
+          if (!d.enquete || enq === d.enquete) sh.deleteRow(i + 2);
+        }
+        const props = PropertiesService.getScriptProperties();
+        props.setProperty('PARTIE_' + (d.enquete || 'aucune'), String(Number(partie_(d.enquete)) + 1));
+        return sortie_({ ok: true });
+      }
+      if (d.action === 'supprimer' && d.id) {
+        for (let i = lignes.length - 1; i >= 0; i--) {
+          if (String(lignes[i][0]) === String(d.id)) sh.deleteRow(i + 2);
+        }
+        return sortie_({ ok: true });
+      }
+      return sortie_({ ok: false });
+    }
+
+    // Les élèves envoient leur dossier ici (une ligne par élève, mise à jour à chaque changement).
+    if (!d.id) return sortie_({ ok: false });
+    if (d.partie && String(d.partie) !== partie_(d.enquete)) return sortie_({ ok: false, erreur: 'ancienne partie' });
     const ids = sh.getRange(1, 1, sh.getLastRow(), 1).getValues().map(r => String(r[0]));
     const acc = d.acc || {};
     const ligne = [
@@ -58,9 +94,12 @@ function doPost(e) {
   }
 }
 
-// La page Admin lit tous les dossiers ici, seulement avec le bon mot de passe.
 function doGet(e) {
-  if (!e.parameter || e.parameter.mdp !== MOT_DE_PASSE) return sortie_({ erreur: 'mot de passe' });
+  const p = e.parameter || {};
+  // Les pages des élèves demandent le numéro de partie (pas besoin de mot de passe)
+  if (p.partie) return sortie_({ partie: partie_(p.enquete) });
+  // La page Admin lit tous les dossiers, seulement avec le bon mot de passe.
+  if (p.mdp !== MOT_DE_PASSE) return sortie_({ erreur: 'mot de passe' });
   const sh = feuille_();
   const n = sh.getLastRow();
   if (n < 2) return sortie_([]);

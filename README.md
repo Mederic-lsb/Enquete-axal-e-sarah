@@ -52,3 +52,7 @@ Vous pouvez aussi relier Netlify à votre dépôt GitHub (**Add new site > Impor
 - Pour changer le mot de passe, changez-le à deux endroits : `ADMIN_MDP` dans `index.html` et `MOT_DE_PASSE` dans le script Google (puis **Déployer > Gérer les déploiements > Modifier > Nouvelle version**).
 - Si un élève change d'ordinateur ou de navigateur, il recommence un nouveau carnet.
 - **Déjà fait pour l'enquête de la forêt ?** Pas besoin de recommencer : collez la même URL de script Google dans `SCRIPT_URL`. Chaque enquête affiche seulement ses propres élèves dans son Admin.
+
+## Mettre à jour le script Google (pour le bouton Reset)
+
+Quand `google-script.gs` change : ouvrez votre projet sur **script.google.com**, remplacez tout le code par la nouvelle version, enregistrez, puis **Déployer > Gérer les déploiements**, cliquez sur le crayon, choisissez **Version : Nouvelle version** et cliquez sur **Déployer**. L'adresse `/exec` reste la même.
