@@ -10,6 +10,8 @@
 4. Cliquez sur **Déployer** et acceptez les autorisations demandées par Google.
 5. Copiez l'**URL de l'application Web** (elle finit par `/exec`).
 
+**Pas de menu Extensions (compte scolaire) ?** Allez directement sur **script.google.com**, cliquez sur **Nouveau projet**, collez `google-script.gs`, enregistrez, choisissez la fonction **installer** en haut et cliquez sur **Exécuter** (acceptez les autorisations). La Google Sheet « Enquêtes – réponses » est créée dans votre Drive. Faites ensuite l'étape 3 ci-dessus (Déployer > Nouveau déploiement > Application Web).
+
 ## 2. Brancher la page
 
 Ouvrez `index.html`, cherchez la ligne :

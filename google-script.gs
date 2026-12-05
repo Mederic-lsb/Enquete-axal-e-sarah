@@ -1,11 +1,31 @@
 // Script Google pour recevoir les réponses de l'enquête.
-// À coller dans une Google Sheet : Extensions > Apps Script.
 
 const MOT_DE_PASSE = '1418';
 const FEUILLE = 'Reponses';
 
+// Fonctionne dans une Google Sheet (Extensions > Apps Script)
+// ou seul sur script.google.com : la Google Sheet « Enquêtes – réponses »
+// est alors créée automatiquement dans votre Google Drive.
+function classeur_() {
+  const actif = SpreadsheetApp.getActiveSpreadsheet();
+  if (actif) return actif;
+  const props = PropertiesService.getScriptProperties();
+  const id = props.getProperty('SHEET_ID');
+  if (id) return SpreadsheetApp.openById(id);
+  const ss = SpreadsheetApp.create('Enquêtes – réponses');
+  props.setProperty('SHEET_ID', ss.getId());
+  return ss;
+}
+
+// Lancez cette fonction une fois (bouton Exécuter) pour créer la Google Sheet et voir son lien.
+function installer() {
+  const ss = classeur_();
+  feuille_();
+  Logger.log('Google Sheet des réponses : ' + ss.getUrl());
+}
+
 function feuille_() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = classeur_();
   let sh = ss.getSheetByName(FEUILLE);
   if (!sh) {
     sh = ss.insertSheet(FEUILLE);
